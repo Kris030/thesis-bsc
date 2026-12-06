@@ -1,0 +1,137 @@
+\chapter{Verifying PromiseLang} % 2
+
+% These languages can prove many useful properties, complete programs or even mathematical theorems, however this is precisely what makes them unappealing for the average developer.
+% There is a clear pattern of languages having complex, fine-grained support for verification being more powerful but less general, and in contrast simpler solutions being more general.
+% Reducing their expressive power could make them more accessible and this is the route this paper aims to take.
+% PromiseLang deliberately takes a naive approach on program verification.
+% It doesn't try to prove complex properties, instead it only tries to verify promises provided by the user, and some basic ones inserted by the compiler.
+
+Because verifying arbitrary code requires solving complex logical statements, an SMT (Satisfiability Modulo Theories) solver is used as a backend.
+As many SMT solvers exist, SMT-LIB is used for compatibility with multiple solvers.
+The reference implementation uses Z3, a popular SMT solver by Microsoft Research.
+
+As mentioned previously, PromiseLang does not support pointers and references.
+This is because without a secondary system keeping track of mutability (for example a borrow checker, like the one in Rust), the value of variables could change at any point through pointers, without the solving backend's knowledge.
+This would cause verification to become impractical.
+% TODO: something about eff fn
+
+\section{Verification Architecture}
+
+PromiseLang's verification architecture is a straightforward, single pass system.
+Verification is performed on a per-function level.
+First, verification points are searched in a function.
+Then, for each verification point the code affecting the verification point gets translated to SMT-LIB.
+The generated SMT-LIB code is then checked by the solver backed.
+If the promise is not satisfiable, then the solver generates a counterexample value for each variable.
+This counterexample is then parsed and displayed as error messages to the user.
+
+\section{Verification Points}
+
+Verification points are points in the code, where a promise's satisfiability has to be checked.
+Promises can be explicitly attached to types by to user as explained in \cref{sec:promiselang-promises}.
+Promises and their respective verification points are also inserted automatically when necessary. 
+
+The list of verification point types is the following.
+\begin{description}
+\item[Function call] When calling a function, the function arguments' promises have to be satisfied for the argument expressions.
+\item[Array indexing] When indexing an array, the indexing expression has to be less then the array's size to stay in bounds. Automatically inserted.
+\item[Return from function] The returned value has to satisfy the return type's promises.
+\item[Variable declaration] The initial value of the variable has to satisfy the variable type's promises.
+\item[Variable assignment] The assigned value has to satisfy the variable type's promises. Special care has to be taken when assigning to a struct typed variable's member or an array's element. For struct members, if there are any members of the struct with promises referencing the member to be assigned, that promise has to be checked. For array members, if there's a promise on the array type referencing the elements of the array, that promise has to be checked.
+\item[Struct literal member] When creating a struct literal, all of its members have to satisfy the member type's promises.
+\item[Array literal element] When creating an array literal, all of its elements have to satisfy the element type's promises.
+\item[Type cast] When casting a numeric expression to another numeric type, the expression has to be within the target type's range. Automatically inserted.
+\item[Divide or modulo expression] When performing division or modulo operations, the right hand side of the expression must not be zero. Automatically inserted.
+\item[Addition, subtraction or multiplication expression] Inserted when performing regular addition, subtraction or multiplication operations (not wrapping or saturating versions of them) on integers. The output of the operation must not be outside the range of the integer type. Automatically inserted.
+\item[Assertion] An assert statement requires the asserted expression to be true.
+\end{description}
+
+When using PromiseLang in an IDE, the LSP provides a facility for displaying text hints inserted into the code through inlay hints.
+This feature can be used (as in the reference implementation) to display the verification point to the user, making the verification process easier to reason about.
+
+\section{Translating to SMT lib}
+
+The goal of the translating to SMT-LIB is to provide the SMT solver as much information about the context of the target promise and to find out whether the promise can be satisfied or not.
+
+Translating to SMT-LIB is done in a recursive manner, starting from the block statement of the function body.
+Each node in the source PromiseLang AST has its children translated with their separate rules and then assembled with the parent node's rule.
+Variables and function parameters are declared as unbounded variables in SMT-LIB to allow the solver to find values for them in case a counterexample is found.
+
+Because the bodies of promise attachments have to be translated as well, expression translation passes along a ``promise inline context'', which contains references to the promise's subject, and its arguments if there are any.
+When encountering an identifier contained in the promise inline context it is replaced with the subject / argument of the context.
+
+\subsection{Types}
+
+% TODO: SMT-LIB 3 not yet out, supports function types, refinement types, etc
+
+SMT-LIB has a simple type system that can mostly represent PromiseLang's types without needing workarounds.
+An exception is function types as discussed in \cref{TODO}.
+
+Primitive types are converted as described as follows.
+Integer types (\texttt{uN, iN, usize, isize}) are converted to SMT-LIB's arbitrarily sized \texttt{BitVec} types.
+There are most signed / unsigned arithmetic operations are defined on \texttt{BitVec}s and they also support overflow (it is their default behaviour).
+\texttt{bool} is completely equivalent to SMT-LIB's \texttt{Bool} type.
+
+Fixed size arrays can be converted to SMT-LIB arrays with the indexing type always set to a \texttt{BitVec} the same size as \texttt{usize}.
+Dynamically sized arrays have to store their size along with the array, therefore a datatype with a length and an array member.
+
+\subsection{Expressions}
+
+For the most part expressions get converted to SMT-LIB to the same expression represented in SMT-LIB.
+Because PromiseLang's integer types are all bounded they get translated to SMT-LIB's arbitrarily sized \texttt{BitVec} types.
+SMT-LIB notably lacks saturating integer operations and always expects wrapping behaviour, therefore custom saturating operations are implemented with N+1 bit arithmetic thanks to SMT-LIB's arbitrary sized BitVec types.
+
+The solver assumes all functions are pure, however effectful function calls' return values can't be related to their inputs.
+Therefore each effectful function call in the translation calls a different declaration of the target function, to prevent the solver from deducing they can be equal.
+
+\subsection{Expression statement}
+
+The lack of pointers, references, and assignment expressions prevents expressions from creating side effects in the program's state.
+Although effectful function calls create side effects outside the program, the effect only be observed when assigning the return value to the state in the program, or branching on it.
+In conclusion expression statements can't have an effect on the program state and can therefore be omitted during translation.
+
+\subsection{Assignment statement}
+
+In PromiseLang assignment causes an update of the value of a variable.
+However, as mentioned before, SMT-LIB only supports mathematical equality.
+This means, that unlike in PromiseLang, subsequent assignments to a variable only leads to a contradiction.
+To avoid this, Static Single Assignment (SSA) is used.
+SSA requires variables only get assigned to once, and subsequent assignments create new variables.
+
+\subsection{Block statement}
+
+In PromiseLang a block statement is an ordered sequence of statements.
+The translation of a block statement to SMT-LIB is the conjunction of said statements.
+
+An example can be seen in \cref{lst:TranslationBlockStatement}.
+
+\svglistingcomparison{figures/TranslationBlockStatement.promiselang.svg}{figures/TranslationBlockStatement.smt2.svg}{A block statement in promiselang and it's translation in SMT-LIB}{lst:TranslationBlockStatement}
+
+\subsection{If-else statement}
+
+
+
+% \begin{tabularx}{0.8\textwidth} { 
+%   | >{\raggedright\arraybackslash}X 
+%   | >{\centering\arraybackslash}X 
+%   | >{\raggedleft\arraybackslash}X | }
+%  \hline
+%  item 11 & item 12 & item 13 \\
+%  \hline
+%  item 21  & item 22  & item 23  \\
+%  \hline
+%  huh  &  \multicolumn{2}{=}{Country List} \\
+%  \hline
+% \end{tabularx}
+%
+% assignment statement:
+% <a> = <b>;
+%
+% ->
+%
+% (=
+%   a
+%   b)
+
+\section{Displaying counterexamples}
+

@@ -8,8 +8,23 @@
 %----------------------------------------------------------------------------
 \chapter*{Kivonat}\addcontentsline{toc}{chapter}{Kivonat}
 
-Jelen dokumentum egy diplomaterv sablon, amely formai keretet ad a BME Villamosmérnöki és Informatikai Karán végző hallgatók által elkészítendő szakdolgozatnak és diplomatervnek. A sablon használata opcionális. Ez a sablon \LaTeX~alapú, a \emph{TeXLive} \TeX-implementációval és a PDF-\LaTeX~fordítóval működőképes.
+Modern biztonságkritikus rendszerek (például vasúti, energiaipari, és légi közlekedési) készítéséhez elengedhetetlen a teljeskörű verifikáció és validáció (V\&V) a rendszer biztonságos működésének bizonyításához.
+Azonban mivel ehhez a rendszerek és a feléjük irányuló elvárások részletes megértése és vizsgálata szükséges, ezért ezek az erőfeszítések természetüknél fogva drágák.
+Formális módszerek, többek közt az automatikus szoftververifikáció alkalmazása csökkentheti a szükséges munkát a biztonsági követelmények automatikus ellenőrzésével.
+A nagy nyelvi modellekkel és ágensekkel együtt olyan szoftverek is megjelentek, amelyeket emberi szem nem lát működésbe helyezés előtt.
+Az automatizált szoftververifikáció ebben az esetben is segíthet fenntartani az elvárt minőséget.
 
+Lehetséges előnyeik ellenére a formális verifikációs technikák alkalmazása a hagyományos szoftverfejlesztésben még nem terjedt el.
+E probléma megoldására számos megközelítés született: az általános célú programozási nyelvek kiterjeszthetők specifikációkkal, annotációkkal és külső verifikációs eszközökkel, de ez a megközelítés gyakran olyan verifikációs funkciókat eredményez, amelyek nem jól illeszkednek a nyelvhez és a fejlesztési munkafolyamathoz.
+Egy másik megközelítés a testre szabott formális nyelvek, például a Dafny, a Lean, a LiquidHaskell, vagy a WhyML használata, de ezen nyelvek gyakran olyan fogalmakat vezetnek be, amelyek a formális módszerek terén nem jártas mérnökök számára ismeretlenek.
+
+Fontos, hogy a verifikációs elemeket jól integráljuk a nyelvekbe, hogy ezek koherens fejlesztési és verifikációs munkafolyamatot biztosítsanak a felhasználók számára.
+Erre példa a Rust programozási nyelv, amely a memóriabiztonságot (vagy általánosabban az erőforrás-biztonságot) egyik alapköveként veszi.
+Nagy sikert aratott a memóriabiztonsági problémák csökkentésében, miközben kiváló fejlesztői élményének köszönhetően jelentős felhasználói bázisra tett szert a saját területén.
+
+Ezen munkában bemutatom a PromiseLang-ot, egy új programozási nyelvet, amelyet kifejezetten verifikálhatóra terveztem, azok számára, akik nem rendelkeznek széleskörű formális háttérrel.
+A nyelv elsőrendű elemekként kezeli a fordítási idejű kontraktusokat, így garantálva a nyelvi konzisztenciát és a verifikálhatóságot.
+Kontribúcióként megvalósítottam a nyelv egy részhalmazának prototípusát, valamint kiértékeltem a megközelítést egy esettanulmány segítségével.
 
 \vfill
 \selectenglish
@@ -20,8 +35,15 @@ Jelen dokumentum egy diplomaterv sablon, amely formai keretet ad a BME Villamosm
 %----------------------------------------------------------------------------
 \chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
 
-This document is a \LaTeX-based skeleton for BSc/MSc~theses of students at the Electrical Engineering and Informatics Faculty, Budapest University of Technology and Economics. The usage of this skeleton is optional. It has been tested with the \emph{TeXLive} \TeX~implementation, and it requires the PDF-\LaTeX~compiler.
+Modern safety-critical systems, such as train networks, power plants, and airplanes, require extensive validation and verification (V\&V) to provide evidence that critical safety requirements are satisfied. Such activities are inherently expensive, as they require meticulous analysis of complex systems. Formal methods, and automated software verification in particular, can reduce costs by automatically checking whether software satisfies specified safety properties.
 
+With the advent of large language models and coding agents, there's now a class of software which humans never review before deployment. Automated formal verification of the resulting software may help ensure the correctness of such systems by providing a quality gate before deployment.
+
+Despite their potential, formal verification techniques have seen limited adoption in mainstream software development. There have been many approaches to solving the aforementioned issue: general-purpose programming languages can be extended with specifications, annotations, and external verification tools, but this approach frequently results in verification features that are poorly integrated with the language and the development workflow. Another approach is to use tailor-made formal languages, such as Dafny, Lean, LiquidHaskell, and WhyML, but these languages often introduce concepts unfamiliar to engineers without a formal methods background.
+
+Integrating verification constructs into languages as first-class citizens is important, as they allow for a coherent development and verification experience for the users. An example of this is the Rust programming language, which embraces memory safety (or more generally resource safety) as one of its core features. It has demonstrated great success in reducing memory safety issues, while also gaining a large user base in its relevant domain due to its great developer experience (as per the Stack Overflow survey).
+
+In this work, I present a new language called PromiseLang, specifically designed with verification in mind, tailor-made for people without an extensive formal methods background. It introduces compile-time constructs as first-class citizens, which ensures the language feels consistent, while also being verifiable. As contribution, I have developed a prototype implementation of a subset of the language and evaluated the approach via a case study.
 
 \vfill
 \cleardoublepage

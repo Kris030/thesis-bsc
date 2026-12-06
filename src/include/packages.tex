@@ -65,3 +65,29 @@
 
 \usepackage[numbers]{natbib}
 \usepackage{xspace}
+
+% non-template:
+\usepackage{cleveref}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{caption}
+
+\newcommand{\svglisting}[3]{
+    \begin{figure}[tbhp]
+        \centering
+        \includegraphics{#1.pdf}
+        \captionof{lstlisting}{#2}
+        \label{#3}
+    \end{figure}
+}
+
+\newcommand{\svglistingcomparison}[4]{
+    \begin{figure}[tbhp]
+        \centering
+        \includegraphics{#1.pdf}
+        \includegraphics{#2.pdf}
+        \captionof{lstlisting}{#3}
+        \label{#4}
+    \end{figure}
+}
+
