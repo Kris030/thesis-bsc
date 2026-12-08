@@ -17,6 +17,9 @@ while read -r file; do
     fi
 done
 ```
+
+<!-- TODO: resize svg in browser script -->
+
 ### Build document
 
 ```bash

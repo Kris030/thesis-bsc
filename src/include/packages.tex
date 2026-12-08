@@ -47,6 +47,7 @@
 	\setlength{\parindent}{2em}
 	\setlength{\parskip}{0em}
 	\frenchspacing
+    % \onehalfspacing
 }
 
 \newcommand{\selectenglish}{
@@ -54,6 +55,7 @@
 	\setlength{\parindent}{0em}
 	\setlength{\parskip}{0.5em}
 	\nonfrenchspacing
+    % \onehalfspacing
 	\renewcommand{\figureautorefname}{Figure}
 	\renewcommand{\tableautorefname}{Table}
 	\renewcommand{\partautorefname}{Part}
@@ -71,6 +73,7 @@
 \usepackage{tabularx}
 \usepackage{multirow}
 \usepackage{caption}
+\usepackage{indentfirst}
 
 \newcommand{\svglisting}[3]{
     \begin{figure}[tbhp]
@@ -81,13 +84,28 @@
     \end{figure}
 }
 
-\newcommand{\svglistingcomparison}[4]{
+% \usepackage{tikz}
+
+\newcommand{\svglistingtfromto}[4]{
     \begin{figure}[tbhp]
         \centering
-        \includegraphics{#1.pdf}
-        \includegraphics{#2.pdf}
+        \begin{minipage}[c]{0.45\linewidth}
+            \centering
+            \includegraphics[width=\linewidth]{#1.pdf}
+        \end{minipage}
+        \hfill
+        $\rightarrow$
+        % \begin{tikzpicture}
+        %     \draw[dashed, gray] (0,0) -- (0,3cm);
+        % \end{tikzpicture}
+        \hfill
+        \begin{minipage}[c]{0.45\linewidth}
+            \centering
+            \includegraphics[width=\linewidth]{#2.pdf}
+        \end{minipage}
         \captionof{lstlisting}{#3}
         \label{#4}
     \end{figure}
 }
 
+\newcommand{\PromiseLang}{\texttt{PromiseLang}}

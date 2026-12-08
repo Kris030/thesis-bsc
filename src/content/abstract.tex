@@ -22,7 +22,7 @@ Fontos, hogy a verifikációs elemeket jól integráljuk a nyelvekbe, hogy ezek 
 Erre példa a Rust programozási nyelv, amely a memóriabiztonságot (vagy általánosabban az erőforrás-biztonságot) egyik alapköveként veszi.
 Nagy sikert aratott a memóriabiztonsági problémák csökkentésében, miközben kiváló fejlesztői élményének köszönhetően jelentős felhasználói bázisra tett szert a saját területén.
 
-Ezen munkában bemutatom a PromiseLang-ot, egy új programozási nyelvet, amelyet kifejezetten verifikálhatóra terveztem, azok számára, akik nem rendelkeznek széleskörű formális háttérrel.
+Ezen munkában bemutatom a \PromiseLang{}-ot, egy új programozási nyelvet, amelyet kifejezetten verifikálhatóra terveztem, azok számára, akik nem rendelkeznek széleskörű formális háttérrel.
 A nyelv elsőrendű elemekként kezeli a fordítási idejű kontraktusokat, így garantálva a nyelvi konzisztenciát és a verifikálhatóságot.
 Kontribúcióként megvalósítottam a nyelv egy részhalmazának prototípusát, valamint kiértékeltem a megközelítést egy esettanulmány segítségével.
 
@@ -35,15 +35,24 @@ Kontribúcióként megvalósítottam a nyelv egy részhalmazának prototípusát
 %----------------------------------------------------------------------------
 \chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
 
-Modern safety-critical systems, such as train networks, power plants, and airplanes, require extensive validation and verification (V\&V) to provide evidence that critical safety requirements are satisfied. Such activities are inherently expensive, as they require meticulous analysis of complex systems. Formal methods, and automated software verification in particular, can reduce costs by automatically checking whether software satisfies specified safety properties.
+Modern safety-critical systems, such as train networks, power plants, and airplanes, require extensive validation and verification (V\&V) to provide evidence that critical safety requirements are satisfied.
+Such activities are inherently expensive, as they require meticulous analysis of complex systems.
+Formal methods, and automated software verification in particular, can reduce costs by automatically checking whether software satisfies specified safety properties.
 
-With the advent of large language models and coding agents, there's now a class of software which humans never review before deployment. Automated formal verification of the resulting software may help ensure the correctness of such systems by providing a quality gate before deployment.
+With the advent of large language models and coding agents, there is now a class of software which humans never review before deployment.
+Automated formal verification of the resulting software may help ensure the correctness of such systems by providing a quality gate before deployment.
 
-Despite their potential, formal verification techniques have seen limited adoption in mainstream software development. There have been many approaches to solving the aforementioned issue: general-purpose programming languages can be extended with specifications, annotations, and external verification tools, but this approach frequently results in verification features that are poorly integrated with the language and the development workflow. Another approach is to use tailor-made formal languages, such as Dafny, Lean, LiquidHaskell, and WhyML, but these languages often introduce concepts unfamiliar to engineers without a formal methods background.
+Despite their potential, formal verification techniques have seen limited adoption in mainstream software development.
+There have been many approaches to solving the aforementioned issue: general-purpose programming languages can be extended with specifications, annotations, and external verification tools, but this approach frequently results in verification features that are poorly integrated with the language and the development workflow.
+Another approach is to use tailor-made formal languages, such as Dafny, Lean, LiquidHaskell, and WhyML, but these languages often introduce concepts unfamiliar to engineers without a formal methods background.
 
-Integrating verification constructs into languages as first-class citizens is important, as they allow for a coherent development and verification experience for the users. An example of this is the Rust programming language, which embraces memory safety (or more generally resource safety) as one of its core features. It has demonstrated great success in reducing memory safety issues, while also gaining a large user base in its relevant domain due to its great developer experience (as per the Stack Overflow survey).
+Integrating verification constructs into languages as first-class citizens is important, as they allow for a coherent development and verification experience for the users.
+An example of this is the Rust programming language, which embraces memory safety (or more generally resource safety) as one of its core features.
+It has demonstrated great success in reducing memory safety issues, while also gaining a large user base in its relevant domain due to its great developer experience (as per the Stack Overflow survey).
 
-In this work, I present a new language called PromiseLang, specifically designed with verification in mind, tailor-made for people without an extensive formal methods background. It introduces compile-time constructs as first-class citizens, which ensures the language feels consistent, while also being verifiable. As contribution, I have developed a prototype implementation of a subset of the language and evaluated the approach via a case study.
+In this work, I present a new language called \PromiseLang{}, specifically designed with verification in mind, tailor-made for people without an extensive formal methods background.
+It introduces compile-time constructs as first-class citizens, which ensures the language feels consistent, while also being verifiable.
+As contribution, I have developed a prototype implementation of a subset of the language and evaluated the approach via a case study.
 
 \vfill
 \cleardoublepage

@@ -1,16 +1,13 @@
 \chapter{\bevezetes}
 
-Formal verification techniques have proved to be of great value in engineering critical software systems \cite{?}.
+Formal verification techniques have proved to be of great value in engineering critical software systems\cite{?}.
 However the use of formal verification methods in everyday software engineering have largely lagged behind their use in critical systems, despite their usefulness in the latter discipline. 
-This can be attributed to a multitude of reasons: \cite{survey26}
-
-\begin{itemize}
-\item the small amount of developers with the knowledge of how to use these techniques, due to their difficulty
-\item lack of integration with the development environment, making everyday usage cumbersome,
-\item insufficient automation of verification,
-\item poor performance of tooling,
-\item the difficulty of using high granularity, complex language features.~\cite{langchallanges25}
-\end{itemize}
+This can be attributed to a multitude of reasons\cite{survey26}:
+the small amount of developers with the knowledge of how to use these techniques, due to their difficulty,
+lack of integration with the development environment, making everyday usage cumbersome,
+insufficient automation of verification,
+poor performance of tooling,
+and the difficulty of using high granularity, complex language features\cite{langchallanges25}.
 
 Therefore it can be concluded that the creation of a workflow where these challenges are addressed would be beneficial.
 The application of formal verification should be made easier, lowering the barrier of entry.
@@ -21,9 +18,9 @@ In a general-purpose context, the amount and complexity of language features sho
 My main contributions are the following.
 \begin{itemize}
 \item I propose a workflow of using imperative languages employing formal verification.
-\item I introduce an imperative language supporting verification called PromiseLang.
-\item I implement a tool capable of parsing, validating the PromiseLang language, and checking the contracts embedded in the code.
-\item I conduct test using PromiseLang demonstrating the usefulness of the approach.
+\item I introduce an imperative language supporting verification called \PromiseLang{}.
+\item I implement a tool capable of parsing, validating the \PromiseLang{} language, and checking the contracts embedded in the code.
+\item I conduct test using \PromiseLang{} demonstrating the usefulness of the approach.
 \item Finally, I draw my conclusions about the approach and highlight where future work could be focused.
 \end{itemize}
 

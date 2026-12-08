@@ -1,13 +1,13 @@
 \chapter{PromiseLang}
 
-PromiseLang is a language designed to support verification while staying simple and easy to learn.
-As the wast majority of software development is done in general-purpose, imperative languages, PromiseLang is also designed that way for familiarity.
+\PromiseLang{} is a language designed to support verification while staying simple and easy to learn.
+As the wast majority of software development is done in general-purpose, imperative languages, \PromiseLang{} is also designed that way for familiarity.
 It is statically typed.
 % a running example-n bemutatni a nyelvet és hogy a PL hogy találja meg a hibát
 
 \section{General description}
 
-PromiseLang has a familiar C-like syntax with mandatory curly braces around control flow bodies, and semicolons after statements.
+\PromiseLang{} has a familiar C-like syntax with mandatory curly braces around control flow bodies, and semicolons after statements.
 Files consist of function, struct, and promise definitions. % TODO mentioning promises before the introduction of the concept
 Control flow consist of \texttt{if}-s, \texttt{while} loops, and unconditional \texttt{loop}-s.
 Other statements include assignment, \texttt{return}, \texttt{break}, \texttt{continue}, \texttt{assert}, and expression statements.
@@ -16,13 +16,13 @@ Like other newer languages, function parameters' and variable declarations' type
 Variable declarations can omit type annotations, because expression types are completely deterministic.
 Notably, the language does not support \texttt{for} loops, overloading, generics, inheritance, lambdas, iterators, concurrency, parallelism, references, and pointers among many other common language features and paradigms.
 
-\Cref{lst:ExampleHelloWorld} shows \texttt{Hello World} in PromiseLang.
+\Cref{lst:ExampleHelloWorld} shows \texttt{Hello World} in \PromiseLang{}.
 
-\svglisting{figures/ExampleHelloWorld.svg}{Hello World in PromiseLang}{lst:ExampleHelloWorld}
+\svglisting{figures/ExampleHelloWorld.svg}{Hello World in \PromiseLang{}}{lst:ExampleHelloWorld}
 
 \section{Type system}
 
-PromiseLang's type system is similar to most popular general-purpose languges.
+\PromiseLang{}'s type system is similar to most popular general-purpose languges.
 There are three categories of types: structs, arrays, and functions.
 Primitive types are also structs, created by the compiler, and they can be the operands of the language's operators.
 Primitive types are the following:
@@ -31,13 +31,16 @@ Primitive types are the following:
   \item[\texttt{u8}, \texttt{u16}, \texttt{u32}, \texttt{u64}, \texttt{u128}:] unsigned integers of 8, 16, 32, 64, and 128 bits,
   \item[\texttt{i8}, \texttt{i16}, \texttt{i32}, \texttt{i64}, \texttt{i128}:] signed integers of 8, 16, 32, 64, and 128 bits,
   \item[\texttt{usize}, \texttt{isize}:] unsigned and signed machine word sized integers,
-  \item[\texttt{f32}, \texttt{f64}:] single- and double-precision floating point numbers (IEEE 754).
+  \item[\texttt{f32}, \texttt{f64}:] single- and double-precision floating point numbers (IEEE 754),
   \item[\texttt{char}:] a Unicode code point,
-  \item[\texttt{bool}:] a boolean type,
+  \item[\texttt{bool}:] a boolean type.
 \end{description}
 Signed integers are stored in a two's complement representation.
+There is no separate string type, instead string literals evaluate to dynamically sized character arrays. 
 
-Structs are container types (product types), they don't have member functions, custom constructors, or inheritance.
+\subsection{Structs}
+
+Structs are container types (product types), they do not have member functions, custom constructors, or inheritance.
 Their members can be accessed using a familiar dot notation.
 Struct values can be created with a struct literal syntax where each struct member is assigned expression as their value.
 
@@ -47,20 +50,24 @@ Struct values can be created with a struct literal syntax where each struct memb
   A struct representing a 2D vector, and a function that returns a copy divided with a scalar
 }{lst:ExampleDivVec}
 
+\subsection{Arrays}
+
 Array types can be either fix sized or dynamically sized.
 Fix sized array types take the form \texttt{[E; N]} where \texttt{E} is the array element type and \texttt{N} is a constant expression of \texttt{usize}, which is the size of the array.
 Similarly, dynamically sized array types take the from \texttt{[E]} where \texttt{E} is the array element type and the size of the array is not constrained by the type.
-Arrays can't be resized after creation.
+Arrays can not be resized after creation.
 Fix sized arrays can be created with an array literal, dynamically sized arrays can be created with the \texttt{create\_array(D, N)} builtin where \texttt{N} is the size of the dynamic array and \texttt{D} is the default element with which the array gets filled when created.
-Elements of an array can be accessed with a familiar index expression.
+Elements of an array can be accessed with an index expression of the form \texttt{a[i]} where \texttt{a} is the expression evaluating to the array, and \texttt{i} is an expression evaluating to \texttt{usize}.
 The size of arrays can be queried with the \texttt{array\_size} expression.
 Sized arrays can be converted to dynamic arrays.
 \Cref{lst:ExampleArrays} demonstrates the creation, typing, and usage of fixed and a dynamic sized arrays respectively.
 
 \svglisting{figures/ExampleArrays.svg}{Arrays created and used}{lst:ExampleArrays}
 
+\subsection{Functions}
+
 Function types take the form \texttt{[eff] fn (a1: T1, a2: T2, \ldots, aN\: TN) -> R} where \texttt{aN} is an argument of the function instance with type \texttt{TN}, \texttt{R} is the return type, and \texttt{eff} is an modifier needed if the function has side effects (hereafter referred to as an effectful function).
-As the language itself provides no way to induce side effects (even in the contex of the program, as references don't exist), they can only originate from builtin functions provided by the compiler (for example file operations).
+As the language itself provides no way to induce side effects (even in the contex of the program, as references do not exist), they can only originate from builtin functions provided by the compiler (for example file operations).
 Effectful functions follow a system of function coloring where all functions that call effectful functions have to be marked effectful.
 \Cref{lst:ExampleFunctions} demonstrates creating a variable that holds a function, and the use of the \texttt{eff} modifier, because the \texttt{print} and \texttt{printLn} functions are builtin effectful functions.
 
@@ -96,26 +103,18 @@ Unary prefix operators:
 \texttt{!},
 \texttt{~},
 \texttt{+},
-and \texttt{-},
+and \texttt{-}.
 Members of struct values can be accessed using the dot operator.
 Arrays can be indexed by \texttt{usize}.
+Expressions can be parenthesized to change the order of operations.
 
-PromiseSubjectReference
-'(' Expression ')'
 PromiseCheckExpr
-% CreateArrayExpr
-% ArraySizeExpr
 CastExpr
 Literal
 
-% MemberAccessSuffix
-IndexExprSuffix
-CallExprSuffix
-
-
 \subsection{Special operators}
 
-PromiseLang assumes integer operations to not overflow.
+\PromiseLang{} assumes integer operations to not overflow.
 However when inevitable, or intentional, it provides other operations handling overflow in different ways.
 For integers, addition, subtraction and multiplication operators can be prepended with the \texttt{s} or the \texttt{w} prefixes.
 The \texttt{s} prefix stands for saturating, and it causes overflowing operations to truncate the output to the integer type's range.
@@ -124,14 +123,14 @@ The \texttt{w} prefix stands for wrapping, which produces the same wrapping beha
 \section{Promises}
 \label{sec:promiselang-promises}
 
-In PromiseLang, types can be supplemented with promise annotations.
+In \PromiseLang{}, types can be supplemented with promise annotations.
 Promises are predicates on the value of the variable (including function parameters) holding the annotation.
 These predicates can refer to other variables in their scopes.
 Struct members can also be annotated with promises and they can refer to other struct members.
 Promise attachments can either be named or anonymous.
 Promise attachments are simply appended to type annotations with a hashtag.
 
-Named promise can be declared very similarily to functions.
+Named promise can be declared very similarly to functions.
 A named promise's return type is always \texttt{bool} and its body consist of a single expression which is returned, it cannot contain statements.
 Named promises receive the subject of the promise as the implicit argument \texttt{\$} which's type is specified in the declaration's header.
 As shown in \cref{lst:ExampleNamedPromise} other arguments can be provided to a named promise to parameterize it if needed.
