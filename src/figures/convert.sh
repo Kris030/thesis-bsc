@@ -1,8 +1,11 @@
 #!/bin/bash
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
+
 if [[ $# -ge 1 ]]; then
-    rsvg-convert -f pdf -o $1.pdf $1
+    rsvg-convert -f pdf -o "$SCRIPT_DIR/out/$(basename "$f").pdf" "$f"
 else
-    SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
-    find $SCRIPT_DIR -name "*.svg" -exec rsvg-convert -f pdf -o {}.pdf {} \;
+    for f in $(find "$SCRIPT_DIR" -name '*.svg'); do
+        rsvg-convert -f pdf -o "$SCRIPT_DIR/out/$(basename "$f").pdf" "$f"
+    done
 fi

@@ -78,7 +78,7 @@
 \newcommand{\svglisting}[3]{
     \begin{figure}[tbhp]
         \centering
-        \includegraphics{#1.pdf}
+        \includegraphics{figures/out/#1.svg.pdf}
         \captionof{lstlisting}{#2}
         \label{#3}
     \end{figure}
@@ -86,12 +86,12 @@
 
 % \usepackage{tikz}
 
-\newcommand{\svglistingtfromto}[4]{
+\newcommand{\svglistingtfromto}[3]{
     \begin{figure}[tbhp]
         \centering
         \begin{minipage}[c]{0.45\linewidth}
             \centering
-            \includegraphics[width=\linewidth]{#1.pdf}
+            \includegraphics[width=\linewidth]{figures/out/#1.promiselang.svg.pdf}
         \end{minipage}
         \hfill
         $\rightarrow$
@@ -101,10 +101,10 @@
         \hfill
         \begin{minipage}[c]{0.45\linewidth}
             \centering
-            \includegraphics[width=\linewidth]{#2.pdf}
+            \includegraphics[width=\linewidth]{figures/out/#1.smt2.svg.pdf}
         \end{minipage}
-        \captionof{lstlisting}{#3}
-        \label{#4}
+        \captionof{lstlisting}{#2}
+        \label{#3}
     \end{figure}
 }
 

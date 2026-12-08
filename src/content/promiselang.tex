@@ -18,7 +18,7 @@ Notably, the language does not support \texttt{for} loops, overloading, generics
 
 \Cref{lst:ExampleHelloWorld} shows \texttt{Hello World} in \PromiseLang{}.
 
-\svglisting{figures/ExampleHelloWorld.svg}{Hello World in \PromiseLang{}}{lst:ExampleHelloWorld}
+\svglisting{ExampleHelloWorld}{Hello World in \PromiseLang{}}{lst:ExampleHelloWorld}
 
 \section{Type system}
 
@@ -46,7 +46,7 @@ Struct values can be created with a struct literal syntax where each struct memb
 
 \Cref{lst:ExampleDivVec} shows the declaration of a struct and a function accepting it as an argument an returning a modified version of it.
 
-\svglisting{figures/ExampleDivVec.svg}{
+\svglisting{ExampleDivVec}{
   A struct representing a 2D vector, and a function that returns a copy divided with a scalar
 }{lst:ExampleDivVec}
 
@@ -62,7 +62,7 @@ The size of arrays can be queried with the \texttt{array\_size} expression.
 Sized arrays can be converted to dynamic arrays.
 \Cref{lst:ExampleArrays} demonstrates the creation, typing, and usage of fixed and a dynamic sized arrays respectively.
 
-\svglisting{figures/ExampleArrays.svg}{Arrays created and used}{lst:ExampleArrays}
+\svglisting{ExampleArrays}{Arrays created and used}{lst:ExampleArrays}
 
 \subsection{Functions}
 
@@ -72,7 +72,7 @@ Effectful functions follow a system of function coloring where all functions tha
 \Cref{lst:ExampleFunctions} demonstrates creating a variable that holds a function, and the use of the \texttt{eff} modifier, because the \texttt{print} and \texttt{printLn} functions are builtin effectful functions.
 
 % TODO: label, float
-\svglisting{figures/ExampleFunctions.svg}{Function pointers}{lst:ExampleFunctions}
+\svglisting{ExampleFunctions}{Function pointers}{lst:ExampleFunctions}
 
 \section{Expressions}
 
@@ -136,7 +136,7 @@ Named promises receive the subject of the promise as the implicit argument \text
 As shown in \cref{lst:ExampleNamedPromise} other arguments can be provided to a named promise to parameterize it if needed.
 
 % TODO: better example?
-\svglisting{figures/ExampleNamedPromise.svg}{
+\svglisting{ExampleNamedPromise}{
   A named promise declaration asserting the subject is within an inclusive range and a struct member annotated with the promise, referencing other struct members
 }{lst:ExampleNamedPromise}
 
@@ -144,12 +144,12 @@ Anonymous promises are expressions attached directly to the subject's type.
 Anonymous promises also receive the implicit parameter \texttt{\$} to refer to their subjects.
 \Cref{lst:ExampleAnonymousPromise} shows a function argument holding a promise.
 
-\svglisting{figures/ExampleAnonymousPromise.svg}{A function argument holding a promise}{lst:ExampleAnonymousPromise}
+\svglisting{ExampleAnonymousPromise}{A function argument holding a promise}{lst:ExampleAnonymousPromise}
 
 Promise attachments can be chained with hashtags between them.
 
 \section{More examples}
 
-\svglisting{figures/ExampleRunningExample.svg}{asd}{lst:ExampleRunningExample}
+\svglisting{ExampleRunningExample}{asd}{lst:ExampleRunningExample}
 
-\svglisting{figures/ExampleRange.svg}{A struct member containing a promise referencing the other member}{lst:ExampleRange}
+\svglisting{ExampleRange}{A struct member containing a promise referencing the other member}{lst:ExampleRange}

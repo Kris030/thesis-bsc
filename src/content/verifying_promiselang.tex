@@ -119,7 +119,7 @@ Dynamically sized arrays have to store their size along with the array, therefor
 Promises attached to types can not be directly translated, as SMT-LIB does not support adding predicates on types
 \footnote{This is no longer true in SMT-LIB 3, which had yet to exist when \PromiseLang{} was designed. See \cref{sec:future-work} for more details.}.
 
-\svglistingtfromto{figures/TranslationTypes.promiselang.svg}{figures/TranslationTypes.smt2.svg}{A struct type in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationTypes}
+\svglistingtfromto{TranslationTypes}{A struct type in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationTypes}
 
 \subsection{Expressions}
 \label{sec:translate-expression}
@@ -133,7 +133,7 @@ Therefore each effectful function call in the translation calls a different decl
 
 \Cref{lst:TranslationExpression} shows an expression in PromiseLang and its SMT-LIB translation.
 
-\svglistingtfromto{figures/TranslationExpression.promiselang.svg}{figures/TranslationExpression.smt2.svg}{An expression in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationExpression}
+\svglistingtfromto{TranslationExpression}{An expression in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationExpression}
 
 \subsection{Expression statement}
 
@@ -160,7 +160,7 @@ The translation of a block statement to SMT-LIB is the conjunction of said state
 
 An example can be seen in \cref{lst:TranslationBlockStatement}.
 
-\svglistingtfromto{figures/TranslationBlockStatement.promiselang.svg}{figures/TranslationBlockStatement.smt2.svg}{A block statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationBlockStatement}
+\svglistingtfromto{TranslationBlockStatement}{A block statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationBlockStatement}
 
 \subsection{If-else statement}
 \label{sec:translate-if-statement}
@@ -190,7 +190,7 @@ Variable assignments has to be taken into account in this case as well.
 Similarly to the third case, they have to be ``joined''.
 The new variable can now be assigned to either the latest new variable version in each branch, or the version before the if statement, if one of the branches does not contain an assignment for that variable.
 
-\svglistingtfromto{figures/TranslationIfStatement.promiselang.svg}{figures/TranslationIfStatement.smt2.svg}{An if statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationIfStatement}
+\svglistingtfromto{TranslationIfStatement}{An if statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationIfStatement}
 
 \subsection{Loop}
 
@@ -198,12 +198,28 @@ The verification of loops is complicated because the number of iterations is gen
 A simple example demonstrating this is a loop which runs until the user stops it (interactively, not choosing the number of iterations in advance) and the loop body increments a variable.
 In this example, a promise using the incremented variable's value is undecidable without additional restrictions, as the number of iterations is impossible to know in advance. 
 
-While promises on variables do act as invariants, they are not enough themselves as they can not establish connections between consequent iterations.
-For example, creating an algorithm that can automatically prove that a loop summing into a variable leaves the variable larger than it was before the loop is not trivial.
+While promises on variables do act as invariants, they are not enough themselves, as they can not establish connections between consequent iterations.
 Although heuristics can be created for such scenarios, a general algorithm is impossible (for turing complete programming languages, such as \PromiseLang{}), as per the halting problem and Rice's theorem.
+For example, a loop summing a variable leaving the variable larger than it was before would need a manual loop invariant stating that the value is larger than in the previous iteration.
+
+There are techniques for verifying loops, but for simplicity's sake, PromiseLang does not support them.
+
+For verification points inside the loop, the loop's body is translated as a regular block statement.
+However, the solver can draw invalid conclusions when there are variables that are declared outside the loop but assigned to inside the loop.
+To avoid this, such variables are redeclared (making their values unbound again) before the loop, to sever any ties to their values from outside the loop and from the previous iteration.
+
+When verification points are in a block statement that contains a loop (before the verification point), the loops inside is similarly be disconnected.
+Variables used in the loop are redeclared after the loop.
+As such, the loop's body has no effect, and does not need to be translated at all.
 
 \subsection{While Loop}
 
+Similarly to regular loops, variables assigned in while loops are disconnected from their surroundings.
+As the if statement, inside the while loop, its condition can be assumed to be true.
+The inside of the loop is then translated as a regular loop is.
+
+If a while loop does not contain a break statement, it can be guaranteed that its condition is false after the loop has exited.
+This can be used as a ``guard'' as discussed in the next section.
 
 \subsection{Return, break, continue statements}
 
@@ -216,10 +232,9 @@ The rest of the block statement containing the if can then be conjoined with the
 This is particularly useful when using ``guards'', as seen in \cref{lst:TranslationIfFlow}.
 Guards are ifs that return if a condition does not hold, making the code readable by removing nesting.
 
-\svglistingtfromto{figures/TranslationIfFlow.promiselang.svg}{figures/TranslationIfFlow.smt2.svg}{An guard if statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationIfFlow}
+\svglistingtfromto{TranslationIfFlow}{An guard if statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationIfFlow}
 
 Inside loops break and continue have a similar effect, and can be used to create guards.
-Furthermore, if a while loop does not contain a break statement, it can be guaranteed that its condition is false after the loop has exited.
 
 \subsection{Assert Statement}
 
