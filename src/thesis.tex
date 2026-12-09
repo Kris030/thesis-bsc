@@ -1,9 +1,9 @@
+% !TeX root = thesis.tex
 \documentclass[11pt,a4paper,oneside]{report}             % Single-side
 %\documentclass[11pt,a4paper,twoside,openright]{report}  % Duplex
 
 \input{include/packages}
 
-%TODO Set the main variables
 \newcommand{\vikszerzoVezeteknev}{Bácskai}
 \newcommand{\vikszerzoKeresztnev}{Kristóf}
 
@@ -19,18 +19,14 @@
 \newcommand{\vikkonzulensCVezeteknev}{}
 \newcommand{\vikkonzulensCKeresztnev}{}
 
-\newcommand{\vikcim}{Promise Lang} % Cím
-\newcommand{\viktanszek}{\bmemit} % Tanszék
-\newcommand{\vikdoktipus}{\bsc} % Dokumentum típusa (\bsc vagy \msc)
+\newcommand{\vikcim}{Promise Lang}
+\newcommand{\viktanszek}{\bmemit}
+\newcommand{\vikdoktipus}{\bsc}
 \newcommand{\vikmunkatipusat}{szakdolgozatot} % a "hallgató nyilatkozat" részhez: szakdolgozatot vagy diplomatervet
 
-\input{include/tdk-variables}
 \newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev} % egy szerző esetén
-%\newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev, \tdkszerzoB} % két szerző esetén
 
-% Language configuration -- choose one
-% Beállítások magyar nyelvű dolgozathoz
-%\input{include/thesis-hu}
+% Language configuration
 % Settings for English documents
 \input{include/thesis-en}
 
@@ -43,43 +39,36 @@
 
 \pagenumbering{gobble}
 
-% These includes define guidelines -- remove these
-%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% \include{include/guideline}
-% \include{include/project}
-
 \selectthesislanguage
+
+\newcommand{\hidefiller}{0}
 
 % Titlepage -- choose one from below
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% \include{include/titlepage}		   % Szakdolgozat/Diplomaterv címlap
-%\include{include/titlepage-tdk}	% TDK címlap
-%\include{include/titlepage-otdk}   % OTDK címlap
+\if\hidefiller0
+\include{include/titlepage}		   % Szakdolgozat/Diplomaterv címlap
 
 % Table of Contents
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% \tableofcontents\cleardoublepage
+\tableofcontents\cleardoublepage
 
 % Declaration and Abstract
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% \include{include/\declaration} % Hallgatói nyilatkozat -- TDK és OTDK esetén törlendő!
-% \include{content/abstract}    % Összefoglaló -- TDK és OTDK esetén nem kötelező
+\include{include/declaration_en} % Hallgatói nyilatkozat
+\include{content/00-abstract}
+\fi
 
 % The main part of the thesis
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 \pagenumbering{arabic}
 
-\include{content/introduction} % 4
-\include{content/background} % 3
-\include{content/overview} % 5
-\include{content/promiselang} % 1
-\include{content/verifying_promiselang} % 2
-\include{content/evaluation} % 3
-\include{content/conclusion} % 5
-
-% \include{content/latex-tools}
-% \include{content/thesis-format}
-% \include{content/template-usage}
+\include{content/01-introduction} % 4
+\include{content/02-background} % 3
+\include{content/03-overview} % 5
+\include{content/04-promiselang} % 1
+\include{content/05-verifying_promiselang} % 2
+\include{content/06-evaluation} % 3
+\include{content/07-conclusion} % 5
 
 % Acknowledgements
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -90,15 +79,19 @@
 %\listoffigures\addcontentsline{toc}{chapter}{\listfigurename}
 %\listoftables\addcontentsline{toc}{chapter}{\listtablename}
 
+% \tocfile{List of Code Examples}{lol}
+
 % Bibliography
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-\addcontentsline{toc}{chapter}{\bibname}
 \printbibliography[]
+\addcontentsline{toc}{chapter}{\bibname}
 
 % Appendix
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% \include{content/appendices}
-% \input{include/\AIdeclaration}
+\if\hidefiller0
+\include{content/09-appendices}
+\input{include/ai_declaration_en}
+\fi
 
 %\label{page:last}
 \end{document}

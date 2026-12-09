@@ -31,20 +31,30 @@ After a brief explanation of the syntax they quickly understood the meaning of t
 \subsection{Can \PromiseLang{} help with documenting contstraints in a program?}
 \label{sec:rq:documenting-contstraints}
 
-While creating the implementation, there have been multiple instances of \PromiseLang{} surprising me.
-Most of these surprises were centered around integer overflow.
+This is the area where \PromiseLang{} aims to be the best at.
+While general program verification is possible in \PromiseLang{}, it is not it's main focus.
+On the other hand, using the design by contract approach, works well.
 
 \subsection{Can \PromiseLang{} find logical errors in a program?}
 \label{sec:rq:find-logical-errors}
 
-.
+While creating the implementation, there have been multiple instances of \PromiseLang{} surprising me.
+Most of these surprises were centered around integer overflow.
+
+However there are a lot of false positives and false negatives, though this can be improved.
 
 \subsection{Can \PromiseLang{} help in fixing logical errors in a program?}
 \label{sec:rq:fix-logical-errors}
 
-.
+\PromiseLang{} shows counterexamples, which help with identifying mistakes in the code.
 
 \subsection{Does \PromiseLang{} provide a good user experience?}
 \label{sec:rq:user-experience}
 
-.
+Overall, \PromiseLang{} is a straightforward, and usable language, although the lack of references and other common features, such as type inference on integer literals, is noticable.
+
+The VSCode extension works in real-time, shows verification points, errors, and counterexamples in the editor.
+This is much better for developing, than getting feedback in the command line (though that can be useful as well).
+Seeing what is checked makes it a lot easier to understand the code.
+
+While it falls under developer experience (of \PromiseLang{} itself), another useful feature is that the extension shows the generated SMT-LIB file when \texttt{Ctrl+click}ing a verification point inlay hint.
