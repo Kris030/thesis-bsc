@@ -1,5 +1,13 @@
 \chapter{Background}
 
-\section{Related Work}
+\section{SMT-LIB}
 
-\section{SMT-lib}
+SMT-LIB is an international initiative aimed at facilitating research and development in \href{https://en.wikipedia.org/wiki/Satisfiability_Modulo_Theories}{Satisfiability Modulo Theories} (SMT) \cite{smtlib}.
+It's purpose is to decouple problem statements, specifications of background theories nad logics, and benchmarks from solver implementations.
+SMT-LIB provides an input/output language for defining SMT problems, and communicating with solvers.
+As it is mainly intended for machine generation and consumption, not for human usage, the language's syntax is based on \href{https://en.wikipedia.org/wiki/S-expression}{S-expressions} (comparable to the Common Lisp programming language).
+
+Each operation is parenthesized, with the operation's name provided first and followed by its arguments.
+For example, the arithmetic expression $(x + 1) * 2$ is represented as \mbox{\texttt{(* (+ x 1) 2)}}.
+
+% TODO: more

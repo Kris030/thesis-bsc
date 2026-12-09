@@ -1,16 +1,37 @@
 \chapter{Conclusion} % 5
+
+As demonstrated by \cref{sec:research-questions}, a proper implementation of \PromiseLang{} or a similar language, can be a useful software engineering tool.
+
 % kérdésekre jó választ kaptam => jó
 % callback a kontextusra, motivációra
 % elméleti, gyakorlati kontribúciók felsorolása
 % limitations, future potential
-% future work:
-%  - CFG based SMT-LIB gen
-%  - domination based ssa
-%  - intermediate representations
-%  - Z3 ctx.Optimize to pick smaller, more intuitive values.
 %  - $old, $ret
 
 \section{Future work}
 \label{sec:future-work}
 
-Asd.
+No engineering project can be called truly complete, as such, \PromiseLang{} has a list of possible improvements as well.
+
+The most obvious candidate would be the improvement of loop verification as briefly discussed in \cref{sec:translate-loop}.
+To aid this, \texttt{\$old} could be referenced in promises on variables.
+\texttt{\$old} would resolve to the previous SSA version of the variable, or the version from the previous iteration in a loop.
+
+% TODO: SMT-LIB3
+
+% TODO: is $ret a good idea?
+% Another improvement could be the introducion of a \texttt{\$ret} reference in promise attachments, which would allow for promises to reference the return value of the function.
+% An example usage is shown in \cref{lst:ExampleRetPromise}.
+
+% \svglisting{ExampleRetPromise}{A function parameter with a promise referencing the return value of the function}{lst:ExampleRetPromise}
+
+Many of these improvements are concerned with the implementation.
+
+The current approach of generating SMT-LIB from the AST (Abstract Syntax Tree) of the \PromiseLang{} source is more fragile and less powerful than using the CFG (Control Flow Graph).
+SSA forms of programs can efficiently be obtained from the CFG.
+Taking this idea further, the implementation would gain a lot from introducing intermediate representations, as is common in the world of compilers.
+The reference implementation did not make use of these techniques, as they also introduce a lot of up-front complexity, which was unfeasable to implement in a prototype.
+
+Introducing (non-capturing) function literals could make development easier.
+
+% references, into rust

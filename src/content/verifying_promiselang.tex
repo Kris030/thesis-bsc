@@ -1,10 +1,4 @@
-\chapter{Verifying PromiseLang} % 2
-
-% These languages can prove many useful properties, complete programs or even mathematical theorems, however this is precisely what makes them unappealing for the average developer.
-% There is a clear pattern of languages having complex, fine-grained support for verification being more powerful but less general, and in contrast simpler solutions being more general.
-% Reducing their expressive power could make them more accessible and this is the route this paper aims to take.
-% \PromiseLang{} deliberately takes a naive approach on program verification.
-% It does not try to prove complex properties, instead it only tries to verify promises provided by the user, and some basic ones inserted by the compiler.
+\chapter{Verifying PromiseLang}
 
 Because verifying arbitrary code requires solving complex logical statements, an SMT (Satisfiability Modulo Theories) solver is used as a backend.
 As many SMT solvers exist, SMT-LIB is used for compatibility with multiple solvers.
@@ -36,6 +30,7 @@ The target node of a promise is always an expression.
 
 The list of verification point types is the following.
 \begin{description}
+
 \item[Function call]
 When calling a function, the function arguments' promises have to be satisfied for the argument expressions.
 
@@ -70,7 +65,7 @@ When performing division or modulo operations, the right hand side of the expres
 Automatically inserted.
 
 \item[Addition, subtraction or multiplication expression]
-Inserted when performing regular addition, subtraction or multiplication operations (not wrapping or saturating versions of them) on integers.
+Inserted when performing regular addition, subtraction, or multiplication operations (not wrapping or saturating versions of them) on integers.
 The output of the operation must not be outside the range of the integer type.
 Automatically inserted.
 
@@ -193,6 +188,7 @@ The new variable can now be assigned to either the latest new variable version i
 \svglistingtfromto{TranslationIfStatement}{An if statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationIfStatement}
 
 \subsection{Loop}
+\label{sec:translate-loop}
 
 The verification of loops is complicated because the number of iterations is generally unknown beforehand.
 A simple example demonstrating this is a loop which runs until the user stops it (interactively, not choosing the number of iterations in advance) and the loop body increments a variable.
@@ -249,6 +245,19 @@ There are multiple ways to improve the shown counterexample.
 Since translation involves converting the program to SSA form, the intermediate values of variables can be show as a trace, instead of just the value at the verification point.
 Even though the statement containing the verification point does not affect the verification result, its result can be saved to allow the user to better understand the line of code where the error is found.
 
-When parsing the output model of the solver, the type of the PromiseLang counterpart has to be taken into account.
+When parsing the output model of the solver, the type of its \PromiseLang{} counterpart has to be taken into account.
 SMT-LIB \texttt{BitVec}s use a two's complement representation, and do not keep track of whether the value is signed or unsigned.
 Therefore when parsing signed integers in the result, they have to be converted to the appropriate integer type.
+
+Without additional parameterization, most SMT solvers find examples that are the fastest to obtain or the simplest for the solver to implement implementing.
+As a result these examples are often near boundaries of numeric types.
+Even though these are techically correct examples, they are most often they hard for a human to interpret.
+For example the \texttt{usize} \PromiseLang{} type, which is very common (as it is the type with which arrays are indexed), has a wide numeric range of $[0, 2^{64} - 1]$.
+Receiving $18\,446\,744\,073\,709\,551\,615$ as a counterexample for an array indexing error is quite impractical if the array has a small known size.
+Addressing this is not trivial, as the generated values depend on the internals of the solver, however some solvers provide facilites that can help alleviate this issue.
+The Z3 solver, for example, can be instructed to minimize the value of a variable.
+Minimizing all variables' values can hinder the solver's performance, therefore care should be taken with how minimization is applied.
+Z3 also supports soft constraints, and soft assertions.
+Soft constraints can improve performance and still provide best-effort minimization.
+Soft assertions could be used to try to steer the solver to find simpler execution paths, by soft asserting the negations of if statements, encouraging the solver to find a counterexample where the if does not execute.
+Overall there is a lot to be explored around findig good counterexamples, but it heavily depends on the solving backend.

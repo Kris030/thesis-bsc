@@ -108,9 +108,9 @@ Members of struct values can be accessed using the dot operator.
 Arrays can be indexed by \texttt{usize}.
 Expressions can be parenthesized to change the order of operations.
 
-PromiseCheckExpr
-CastExpr
-Literal
+\PromiseLang{} has no implicit type casts.
+Integer literals are \texttt{i32}s by default, but the desired integer type can be appended to the literal to change its type.
+Explicit type casts can be performed with the \texttt{cast(E, T)} where \texttt{E} is the expression to be casted, and \texttt{T} is the target type.
 
 \subsection{Special operators}
 
