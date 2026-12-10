@@ -89,7 +89,7 @@
 
 % \usepackage{tikz}
 
-\newcommand{\svglistingtfromto}[3]{
+\newcommand{\svglistingtfromto}[2]{
     \begin{figure}[tbhp]
         \centering
         \begin{minipage}[c]{0.45\linewidth}
@@ -107,7 +107,7 @@
             \includegraphics[width=\linewidth]{figures/out/#1.smt2.svg.pdf}
         \end{minipage}
         \captionof{lstlisting}{#2}
-        \label{#3}
+        \label{lst:#1}
     \end{figure}
 }
 

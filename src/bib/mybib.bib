@@ -1,7 +1,16 @@
 @misc{GitSch,
   title  = {The source code of reference implementation for PromiseLang's compiler},
   author = {Bácskai Kristóf},
-  url    = {https://git.sch.bme.hu/kris030/szakdoga}
+  url    = {https://git.sch.bme.hu/kris030/szakdoga},
+  year   = {2026}
+}
+
+@misc{jdkbug,
+  title  = {Extra, Extra - Read All About It: Nearly All Binary Searches and Mergesorts are Broken},
+  author = {Joshua Bloch},
+  url    = {https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/},
+  year   = {2006},
+  month  = jun
 }
 
 @misc{survey26,
@@ -56,16 +65,31 @@
   keywords   = {User study, Dafny, Grounded theory}
 }
 
-@misc{smtlib,
-  author = {SMT-LIB},
-  url    = {https://smt-lib.org},
-  title  = {SMT-LIB is an international initiative aimed at facilitating research and development in Satisfiability Modulo Theories (SMT)}
+@article{smtlib,
+  title   = {The satisfiability modulo theories library (SMT-LIB). www},
+  author  = {Barrett, Clark and Fontaine, Pascal and Tinelli, Cesare},
+  journal = {SMT-LIB. org},
+  volume  = {2},
+  pages   = {68},
+  year    = {2016}
 }
 
-@misc{langium,
-  title  = {Langium},
-  author = {Eclipse Foundation},
-  url    = {https://langium.org}
+@inproceedings{langium,
+  author    = {Meier, Johannes and Smyth, Steven and Wilson, Benjamin Friedman and Fuhrmann, Insa},
+  title     = {Langium: A TypeScript-Based Language Workbench for Domain-Specific Languages},
+  year      = {2026},
+  isbn      = {9798400729034},
+  publisher = {Association for Computing Machinery},
+  address   = {New York, NY, USA},
+  url       = {https://doi.org/10.1145/3837062.3838881},
+  doi       = {10.1145/3837062.3838881},
+  abstract  = {Domain-specific languages bring domain experts into model-based engineering by allowing them to use their usual notation and terminology. However, developing a high-quality language with tooling often requires substantial implementation effort. Eclipse Langium is a TypeScript-based language workbench that addresses this challenge by providing a highly expressive EBNF-like grammar language. From this grammar, Langium automatically derives the parser infrastructure, AST metamodel, cross-reference resolution logic, validation APIs, and Language Server Protocol support. The resulting infrastructure is extensible, allowing adopters to combine rapid prototyping with customized language support. This paper presents the core concepts of Langium and highlights key features such as multi-references and infix parser rules. It also reports figures on Langium’s downstream usage and gives examples of how Langium is applied in open-source, scientific, and commercial projects.},
+  booktitle = {Proceedings of the ACM/IEEE 29th International Conference on Model Driven Engineering Languages and Systems},
+  pages     = {264--268},
+  numpages  = {5},
+  keywords  = {Langium, Language Workbench, Language Server Protocol, TypeScript, Parser, Domain-Specific Languages},
+  location  = {M{\'a}laga, Spain},
+  series    = {MODELS Companion '26}
 }
 
 @techreport{BarFT-RR-25,
@@ -75,3 +99,55 @@
   year        = 2025,
   note        = {Available at {\tt www.SMT-LIB.org}}
 }
+
+@article{mccarthy1960recursive,
+  title     = {Recursive functions of symbolic expressions and their computation by machine, part I},
+  author    = {McCarthy, John},
+  journal   = {Communications of the ACM},
+  volume    = {3},
+  number    = {4},
+  pages     = {184--195},
+  year      = {1960},
+  publisher = {ACM, New York, NY, USA}
+}
+
+@article{ieee754,
+  author   = {},
+  journal  = {IEEE Std 754-2019 (Revision of IEEE 754-2008)},
+  title    = {IEEE Standard for Floating-Point Arithmetic},
+  year     = {2019},
+  volume   = {},
+  number   = {},
+  pages    = {1--84},
+  keywords = {IEEE Standards;Floating-point arithmetic;arithmetic;binary;computer;decimal;exponent;floating-point;format;IEEE 754;interchange;NaN;number;rounding;significand;subnormal.},
+  doi      = {10.1109/IEEESTD.2019.8766229}
+}
+
+@inproceedings{z3,
+  title        = {Z3: An efficient SMT solver},
+  author       = {De Moura, Leonardo and Bj{\o}rner, Nikolaj},
+  booktitle    = {International conference on Tools and Algorithms for the Construction and Analysis of Systems},
+  pages        = {337--340},
+  year         = {2008},
+  organization = {Springer}
+}
+
+@inbook{smt,
+  author    = {Barrett, Clark
+               and Tinelli, Cesare},
+  editor    = {Clarke, Edmund M.
+               and Henzinger, Thomas A.
+               and Veith, Helmut
+               and Bloem, Roderick},
+  title     = {Satisfiability Modulo Theories},
+  booktitle = {Handbook of Model Checking},
+  year      = {2018},
+  publisher = {Springer International Publishing},
+  address   = {Cham},
+  pages     = {305--343},
+  abstract  = {Satisfiability Modulo Theories (SMT) refers to the problem of determining whether a first-order formula is satisfiable with respect to some logical theory. Solvers based on SMT are used as back-end engines in model-checking applications such as bounded, interpolation-based, and predicate-abstraction-based model checking. After a brief illustration of these uses, we survey the predominant techniques for solving SMT problems with an emphasis on the lazy approach, in which a propositional satisfiability (SAT) solver is combined with one or more theory solvers. We discuss the architecture of a lazy SMT solver, give examples of theory solvers, show how to combine such solvers modularly, and mention several extensions of the lazy approach. We also briefly describe the eager approach in which the SMT problem is reduced to a SAT problem. Finally, we discuss how the basic framework for determining satisfiability can be extended with additional functionality such as producing models, proofs, unsatisfiable cores, and interpolants.},
+  isbn      = {978-3-319-10575-8},
+  doi       = {10.1007/978-3-319-10575-8_11},
+  url       = {https://doi.org/10.1007/978-3-319-10575-8_11}
+}
+

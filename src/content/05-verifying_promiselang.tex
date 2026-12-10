@@ -1,16 +1,18 @@
 \chapter{Verifying PromiseLang}
+\label{chp:verifying-promiselang}
 
 Because verifying arbitrary code requires solving complex logical statements, an SMT (Satisfiability Modulo Theories) solver is used as a backend.
 As many SMT solvers exist, SMT-LIB is used for compatibility with multiple solvers.
-The reference implementation uses Z3, a popular SMT solver by Microsoft Research.
+The reference implementation uses Z3\cite{z3}, a popular SMT solver by Microsoft Research.
 
 As mentioned previously, \PromiseLang{} does not support pointers and references.
 This is because without a secondary system keeping track of mutability (for example a borrow checker, like the one in Rust), the value of variables could change at any point through pointers, without the solving backend's knowledge.
 This would cause verification to become impractical.
-% TODO: something about eff fn
 
 \section{Verification Architecture}
 \label{sec:verification-architecture}
+
+% TODO: figure
 
 \PromiseLang{}'s verification architecture is a straightforward, single pass system.
 Verification is performed on a per-function level.
@@ -114,7 +116,7 @@ Dynamically sized arrays have to store their size along with the array, therefor
 Promises attached to types can not be directly translated, as SMT-LIB does not support adding predicates on types
 \footnote{This is no longer true in SMT-LIB 3, which had yet to exist when \PromiseLang{} was designed. See \cref{sec:future-work} for more details.}.
 
-\svglistingtfromto{TranslationTypes}{A struct type in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationTypes}
+\svglistingtfromto{TranslationTypes}{A struct type in \PromiseLang{} and its translation in SMT-LIB}
 
 \subsection{Expressions}
 \label{sec:translate-expression}
@@ -128,13 +130,17 @@ Therefore each effectful function call in the translation calls a different decl
 
 \Cref{lst:TranslationExpression} shows an expression in PromiseLang and its SMT-LIB translation.
 
-\svglistingtfromto{TranslationExpression}{An expression in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationExpression}
+\svglistingtfromto{TranslationExpression}{An expression in \PromiseLang{} and its translation in SMT-LIB}
 
 \subsection{Expression statement}
 
 The lack of pointers, references, and assignment expressions prevents expressions from creating side effects in the program's state.
 Although effectful function calls create side effects outside the program, the effect only be observed when assigning the return value to the state in the program, or branching on it.
 In conclusion expression statements can not have an effect on the program state and can therefore be omitted during translation.
+
+\subsection{Variable Declaration}
+\label{sec:translate-variable-declaration}
+
 
 \subsection{Assignment statement}
 \label{sec:translate-assignment-statement}
@@ -147,6 +153,8 @@ SSA requires variables only get assigned to once, and subsequent assignments cre
 This is taken into account when translating to SMT-LIB.
 Each assignment creates a new version of the variable.
 
+\svglistingtfromto{TranslationAssignmentStatement}{An assignment statement in \PromiseLang{} and its translation in SMT-LIB}
+
 \subsection{Block statement}
 \label{sec:translate-block-statement}
 
@@ -155,7 +163,7 @@ The translation of a block statement to SMT-LIB is the conjunction of said state
 
 An example can be seen in \cref{lst:TranslationBlockStatement}.
 
-\svglistingtfromto{TranslationBlockStatement}{A block statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationBlockStatement}
+\svglistingtfromto{TranslationBlockStatement}{A block statement in \PromiseLang{} and its translation in SMT-LIB}
 
 \subsection{If-else statement}
 \label{sec:translate-if-statement}
@@ -185,7 +193,7 @@ Variable assignments has to be taken into account in this case as well.
 Similarly to the third case, they have to be ``joined''.
 The new variable can now be assigned to either the latest new variable version in each branch, or the version before the if statement, if one of the branches does not contain an assignment for that variable.
 
-\svglistingtfromto{TranslationIfStatement}{An if statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationIfStatement}
+\svglistingtfromto{TranslationIfStatement}{An if statement in \PromiseLang{} and its translation in SMT-LIB}
 
 \subsection{Loop}
 \label{sec:translate-loop}
@@ -228,7 +236,7 @@ The rest of the block statement containing the if can then be conjoined with the
 This is particularly useful when using ``guards'', as seen in \cref{lst:TranslationIfFlow}.
 Guards are ifs that return if a condition does not hold, making the code readable by removing nesting.
 
-\svglistingtfromto{TranslationIfFlow}{An guard if statement in \PromiseLang{} and its translation in SMT-LIB}{lst:TranslationIfFlow}
+\svglistingtfromto{TranslationIfFlow}{An guard if statement in \PromiseLang{} and its translation in SMT-LIB}
 
 Inside loops break and continue have a similar effect, and can be used to create guards.
 

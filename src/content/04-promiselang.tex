@@ -1,4 +1,5 @@
 \chapter{PromiseLang}
+\label{chp:promiselang}
 
 \PromiseLang{} is a language designed to support verification while staying simple and easy to learn.
 As the wast majority of software development is done in general-purpose, imperative languages, \PromiseLang{} is also designed that way for familiarity.
@@ -71,7 +72,6 @@ As the language itself provides no way to induce side effects (even in the conte
 Effectful functions follow a system of function coloring where all functions that call effectful functions have to be marked effectful.
 \Cref{lst:ExampleFunctions} demonstrates creating a variable that holds a function, and the use of the \texttt{eff} modifier, because the \texttt{print} and \texttt{printLn} functions are builtin effectful functions.
 
-% TODO: label, float
 \svglisting{ExampleFunctions}{Function pointers}{lst:ExampleFunctions}
 
 \section{Expressions}
@@ -135,7 +135,6 @@ A named promise's return type is always \texttt{bool} and its body consist of a 
 Named promises receive the subject of the promise as the implicit argument \texttt{\$} which's type is specified in the declaration's header.
 As shown in \cref{lst:ExampleNamedPromise} other arguments can be provided to a named promise to parameterize it if needed.
 
-% TODO: better example?
 \svglisting{ExampleNamedPromise}{
   A named promise declaration asserting the subject is within an inclusive range and a struct member annotated with the promise, referencing other struct members
 }{lst:ExampleNamedPromise}

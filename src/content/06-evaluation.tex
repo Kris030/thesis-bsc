@@ -1,4 +1,5 @@
 \chapter{Evaluation} % 3
+\label{chp:evaluation}
 
 \section{Reference Implementation}
 
@@ -16,45 +17,63 @@ Langium also implements the Language Server Protocol (LSP), which can power code
 With Langium's LSP implementation, an extension was created for VSCode \PromiseLang{}, with the aforementioned features.
 The \PromiseLang{} VSCode extension also provides inlay hints for verification points as mentioned in \cref{sec:verification-points}.
 
+\section{Running Example in \PromiseLang{}}
+% 
+
 \section{Research Questions}
 \label{sec:research-questions}
 
-\subsection{Is \PromiseLang{} easy to learn?}
-\label{sec:rq:easy-to-learn}
+% case study: 
 
-Of course a question like this can not be answered without a proper survey.
-However I have showed a lot of sample \PromiseLang{} programs to fellow university students.
-After a brief explanation of the syntax they quickly understood the meaning of the programs.
+\section{What kind of programs can be expressed in PromiseLang?}
+% (can pl express problems people care about)
+% implement turing machine
 
-% TODO: testimony
+\Cref{lst:ExampleTuringMachine} shows an implementation of a turing machine in \PromiseLang, thus making it Turing-complete.
+While Turing-completeness implies \PromiseLang{} can techically do everything other programming languages can, .
 
-\subsection{Can \PromiseLang{} help with documenting contstraints in a program?}
-\label{sec:rq:documenting-contstraints}
+\section{Does PromiseLang help with fixing logical errors in a program?}
+% multi function program, show 
 
-This is the area where \PromiseLang{} aims to be the best at.
-While general program verification is possible in \PromiseLang{}, it is not it's main focus.
-On the other hand, using the design by contract approach, works well.
+\section{Does PromiseLang scale for larger programs? (copy paste 1k lines)}
+% time
 
-\subsection{Can \PromiseLang{} find logical errors in a program?}
-\label{sec:rq:find-logical-errors}
+% \subsection{Is \PromiseLang{} easy to learn?}
+% \label{sec:rq:easy-to-learn}
 
-While creating the implementation, there have been multiple instances of \PromiseLang{} surprising me.
-Most of these surprises were centered around integer overflow.
+% Of course a question like this can not be answered without a proper survey.
+% However I have showed a lot of sample \PromiseLang{} programs to fellow university students.
+% After a brief explanation of the syntax they quickly understood the meaning of the programs.
 
-However there are a lot of false positives and false negatives, though this can be improved.
+% % TODO: testimony
 
-\subsection{Can \PromiseLang{} help in fixing logical errors in a program?}
-\label{sec:rq:fix-logical-errors}
+% \subsection{Can \PromiseLang{} help with documenting contstraints in a program?}
+% \label{sec:rq:documenting-contstraints}
 
-\PromiseLang{} shows counterexamples, which help with identifying mistakes in the code.
+% This is the area where \PromiseLang{} aims to be the best at.
+% While general program verification is possible in \PromiseLang{}, it is not it's main focus.
+% On the other hand, using the design by contract approach, works well.
 
-\subsection{Does \PromiseLang{} provide a good user experience?}
-\label{sec:rq:user-experience}
+% \subsection{Can \PromiseLang{} find logical errors in a program?}
+% \label{sec:rq:find-logical-errors}
 
-Overall, \PromiseLang{} is a straightforward, and usable language, although the lack of references and other common features, such as type inference on integer literals, is noticable.
+% While creating the implementation, there have been multiple instances of \PromiseLang{} surprising me.
+% Most of these surprises were centered around integer overflow.
 
-The VSCode extension works in real-time, shows verification points, errors, and counterexamples in the editor.
-This is much better for developing, than getting feedback in the command line (though that can be useful as well).
-Seeing what is checked makes it a lot easier to understand the code.
+% However there are a lot of false positives and false negatives, though this can be improved.
 
-While it falls under developer experience (of \PromiseLang{} itself), another useful feature is that the extension shows the generated SMT-LIB file when \texttt{Ctrl+click}ing a verification point inlay hint.
+% \subsection{Can \PromiseLang{} help in fixing logical errors in a program?}
+% \label{sec:rq:fix-logical-errors}
+
+% \PromiseLang{} shows counterexamples, which help with identifying mistakes in the code.
+
+% \subsection{Does \PromiseLang{} provide a good user experience?}
+% \label{sec:rq:user-experience}
+
+% Overall, \PromiseLang{} is a straightforward, and usable language, although the lack of references and other common features, such as type inference on integer literals, is noticable.
+
+% The VSCode extension works in real-time, shows verification points, errors, and counterexamples in the editor.
+% This is much better for developing, than getting feedback in the command line (though that can be useful as well).
+% Seeing what is checked makes it a lot easier to understand the code.
+
+% While it falls under developer experience (of \PromiseLang{} itself), another useful feature is that the extension shows the generated SMT-LIB file when \texttt{Ctrl+click}ing a verification point inlay hint.

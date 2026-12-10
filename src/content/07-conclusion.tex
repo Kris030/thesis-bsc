@@ -1,6 +1,7 @@
 \chapter{Conclusion} % 5
+\label{chp:conclusion}
 
-\Cref{sec:introduction} lists shortcomings of existing program verification techniques.
+\Cref{chp:introduction} lists shortcomings of existing program verification techniques.
 As demonstrated by \cref{sec:research-questions}, a proper implementation of \PromiseLang{} or a similar language, can be a useful software engineering tool and address thse shortcomings.
 
 % kérdésekre jó választ kaptam => jó
@@ -18,8 +19,6 @@ The most obvious candidate would be the improvement of loop verification as brie
 To aid this, \texttt{\$old} could be referenced in promises on variables.
 \texttt{\$old} would resolve to the previous SSA version of the variable, or the version from the previous iteration in a loop.
 
-% TODO: SMT-LIB3
-
 % TODO: is $ret a good idea?
 % Another improvement could be the introducion of a \texttt{\$ret} reference in promise attachments, which would allow for promises to reference the return value of the function.
 % An example usage is shown in \cref{lst:ExampleRetPromise}.
@@ -32,6 +31,13 @@ The current approach of generating SMT-LIB from the AST (Abstract Syntax Tree) o
 SSA forms of programs can efficiently be obtained from the CFG.
 Taking this idea further, the implementation would gain a lot from introducing intermediate representations, as is common in the world of compilers.
 The reference implementation did not make use of these techniques, as they also introduce a lot of up-front complexity, which was unfeasable to implement in a prototype.
+
+Another oppurtunity for supporting more features and greatly simplfying the process of translation to SMT-LIB is the release SMT-LIB3.
+At the time of writing STM-LIB's newest version is \texttt{2.7}.
+However there is an unreleased proposal for version \texttt{3}.
+The while the new version is backward compatible, it introduces many useful constructs.
+The most important new features are dependent and refinement types, which would allow a more direct translation of \PromiseLang{}.
+Also relevant for \PromiseLang{} is that STM-LIB3 supports function types, making function types and higher order functions verifiable.
 
 Introducing (non-capturing) function literals could make development easier.
 

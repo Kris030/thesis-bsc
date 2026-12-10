@@ -1,13 +1,24 @@
 \chapter{Background}
+\label{chp:background}
+
+\section{(Contract Based|Compositional) Verification}
+
+
 
 \section{SMT-LIB}
 
-SMT-LIB is an international initiative aimed at facilitating research and development in \href{https://en.wikipedia.org/wiki/Satisfiability_Modulo_Theories}{Satisfiability Modulo Theories} (SMT) \cite{smtlib}.
-It's purpose is to decouple problem statements, specifications of background theories nad logics, and benchmarks from solver implementations.
+SMT-LIB\cite{smtlib} is an international initiative aimed at facilitating research and development in Satisfiability Modulo Theories\cite{smt} (SMT).
+It's purpose is to decouple problem statements, specifications of background theories and logics, and benchmarks from solver implementations.
 SMT-LIB provides an input/output language for defining SMT problems, and communicating with solvers.
-As it is mainly intended for machine generation and consumption, not for human usage, the language's syntax is based on \href{https://en.wikipedia.org/wiki/S-expression}{S-expressions} (comparable to the Common Lisp programming language).
+As it is mainly intended for machine generation and consumption, not for human usage, the language's syntax is based on S-expressions\cite{mccarthy1960recursive}.
 
 Each operation is parenthesized, with the operation's name provided first and followed by its arguments.
 For example, the arithmetic expression $(x + 1) * 2$ is represented as \mbox{\texttt{(* (+ x 1) 2)}}.
+Sorts (types of values) defined by SMT-LIB that are relevant to verifying \PromiseLang{} are the following.
+\texttt{Bool}s are standard boolean values, with all relevant operations defined on them.
+\texttt{BitVec}s are numeric types defined by the amount of bits they are stored on.
+\texttt{BitVec}s use a two's complement representation and do not differentiate signed and unsigned values, instead operantions have signed and unsigned counterparts.
+\texttt{(\_ BitVec n)} is the sort of bitvectors whose length is \texttt{n}.
+IEEE floating point numbers\cite{ieee754} can be represented by the \texttt{Float32} and \texttt{Float64}.
 
 % TODO: more
