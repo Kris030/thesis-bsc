@@ -120,3 +120,14 @@
 \title{\viktitle}
 
 \addbibresource{bib/mybib.bib}
+
+\newcommand*\cleartorightpage{%
+    \clearpage
+    \unless\ifodd\value{page}
+        \vspace*{\fill}
+        \begin{center}
+            -
+        \end{center}
+        \newpage
+    \fi
+}

@@ -12,6 +12,14 @@ It's purpose is to decouple problem statements, specifications of background the
 SMT-LIB provides an input/output language for defining SMT problems, and communicating with solvers.
 As it is mainly intended for machine generation and consumption, not for human usage, the language's syntax is based on S-expressions\cite{mccarthy1960recursive}.
 
+The SMT-LIB source is made up of commands, the most important of which are \texttt{assert}, \texttt{declare-const}, \texttt{declare-datatype}, and \texttt{declare-fun}.
+A number of other commands are supported which provide additional metadata to the solver, set parameters of the solver, among others.
+
+The assert command adds a formula to the solvers internal stack.
+The result the solver returns is \texttt{sat} (satisfiable) if all asserted formulas can be true at once.
+If they are not satisfiable, the solver returns \texttt{unsat}.
+If the solver can't determine whether a formula is satisfiable or not, it may also return \texttt{unknown}.
+
 Each operation is parenthesized, with the operation's name provided first and followed by its arguments.
 For example, the arithmetic expression $(x + 1) * 2$ is represented as \mbox{\texttt{(* (+ x 1) 2)}}.
 Sorts (types of values) defined by SMT-LIB that are relevant to verifying \PromiseLang{} are the following.
@@ -20,5 +28,18 @@ Sorts (types of values) defined by SMT-LIB that are relevant to verifying \Promi
 \texttt{BitVec}s use a two's complement representation and do not differentiate signed and unsigned values, instead operantions have signed and unsigned counterparts.
 \texttt{(\_ BitVec n)} is the sort of bitvectors whose length is \texttt{n}.
 IEEE floating point numbers\cite{ieee754} can be represented by the \texttt{Float32} and \texttt{Float64}.
+Floats also require specifying the rounding mode for most operations.
+The default rounding mode specified in the IEEE 754 standard is RNE (Round Nearest ties to Even), and almost all modern implementations use it.
+However if needed SMT-LIB can use the other, less common rounding modes as well.
+The \texttt{String} sort can represent unicode strings and characters (when their length is one).
+Compound (product) types can be created with the \texttt{declare-datatype} command.
+For example, \cref{lst:DeclareDatatype} shows a datatype corresponding to a two dimensional point.
 
-% TODO: more
+\svglisting{DeclareDatatype}{An example showing how a two dimensional point could be represented as an SMT-LIB datatype}{lst:DeclareDatatype}
+
+The array sort can be used to emulate classical arrays.
+The array sort's index type and stored type can both be parameterized.
+The following three axioms describe how arrays behave:
+\mbox{\texttt{(select a i)}} returns the value stored at position \texttt{i} of the array \texttt{a}.
+\mbox{\texttt{(store a i v)}} returns a new array identical to \texttt{a}, but on position \texttt{i} it contains the value \texttt{v}.
+Arrays are considered equal when at all indexes, both arrays contain equal values.

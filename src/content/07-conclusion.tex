@@ -32,6 +32,9 @@ SSA forms of programs can efficiently be obtained from the CFG.
 Taking this idea further, the implementation would gain a lot from introducing intermediate representations, as is common in the world of compilers.
 The reference implementation did not make use of these techniques, as they also introduce a lot of up-front complexity, which was unfeasable to implement in a prototype.
 
+The SMT-LIB specifications provides many useful builtin operations which could be introduced as builtin functions in \PromiseLang{}.
+Among others string operations, trigonometric functions, regular expressions, and . %TODO
+
 Another oppurtunity for supporting more features and greatly simplfying the process of translation to SMT-LIB is the release SMT-LIB3.
 At the time of writing STM-LIB's newest version is \texttt{2.7}.
 However there is an unreleased proposal for version \texttt{3}.

@@ -12,7 +12,12 @@ This would cause verification to become impractical.
 \section{Verification Architecture}
 \label{sec:verification-architecture}
 
-% TODO: figure
+\begin{figure}[tbhp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/out/architecture.excalidraw.svg.pdf}
+    \caption{The architecture of \PromiseLang{}}
+    \label{fig:arch}
+\end{figure}
 
 \PromiseLang{}'s verification architecture is a straightforward, single pass system.
 Verification is performed on a per-function level.
@@ -100,8 +105,6 @@ When encountering the promise subject, or a promise argument, it is replaced wit
 
 \subsection{Types}
 
-% TODO: SMT-LIB 3 not yet out, supports function types, refinement types, etc
-
 SMT-LIB has a simple type system that can mostly represent \PromiseLang{}'s types without needing workarounds.
 An exception is function types as discussed in \cref{sec:future-work}.
 
@@ -115,6 +118,8 @@ Dynamically sized arrays have to store their size along with the array, therefor
 
 Promises attached to types can not be directly translated, as SMT-LIB does not support adding predicates on types
 \footnote{This is no longer true in SMT-LIB 3, which had yet to exist when \PromiseLang{} was designed. See \cref{sec:future-work} for more details.}.
+
+\Cref{lst:TranslationTypes} shows an example of a \PromiseLang{} variable declaration, where a struct type with an internal promise is translated.
 
 \svglistingtfromto{TranslationTypes}{A struct type in \PromiseLang{} and its translation in SMT-LIB}
 
