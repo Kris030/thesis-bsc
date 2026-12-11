@@ -121,13 +121,43 @@
 
 \addbibresource{bib/mybib.bib}
 
-\newcommand*\cleartorightpage{%
+\newcommand*\cleartorightpage[1][-]{%
     \clearpage
     \unless\ifodd\value{page}
         \vspace*{\fill}
         \begin{center}
-            -
+            #1
         \end{center}
         \newpage
     \fi
 }
+
+\newcommand{\svglisting}[4][]{
+    \begin{figure}[tbhp]
+        \centering
+        \includegraphics[#1]{figures/out/#2.svg.pdf}
+        \captionof{lstlisting}{#3}
+        \label{#4}
+    \end{figure}
+}
+
+\newcommand{\svglistingtfromto}[2]{
+    \begin{figure}[tbhp]
+        \centering
+        \begin{minipage}[c]{0.45\linewidth}
+            \centering
+            \includegraphics[width=\linewidth]{figures/out/#1.promiselang.svg.pdf}
+        \end{minipage}
+        \hfill
+        $\rightarrow$
+        \hfill
+        \begin{minipage}[c]{0.45\linewidth}
+            \centering
+            \includegraphics[width=\linewidth]{figures/out/#1.smt2.svg.pdf}
+        \end{minipage}
+        \captionof{lstlisting}{#2}
+        \label{lst:#1}
+    \end{figure}
+}
+
+\newcommand{\PromiseLang}{\texttt{PromiseLang}}

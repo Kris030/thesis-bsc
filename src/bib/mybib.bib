@@ -1,7 +1,7 @@
 @misc{GitSch,
   title  = {The source code of reference implementation for PromiseLang's compiler},
   author = {Bácskai Kristóf},
-  url    = {https://git.sch.bme.hu/kris030/szakdoga},
+  url    = {https://git.sch.bme.hu/kris030/promise-lang},
   year   = {2026}
 }
 
@@ -14,8 +14,7 @@
 }
 
 @misc{survey26,
-  title         = {Toward Practical Deductive Verification: Insights from a Qualitative
-                   Survey in Industry and Academia},
+  title         = {Toward Practical Deductive Verification: Insights from a Qualitative Survey in Industry and Academia},
   author        = {Lea Salome Brugger and Xavier Denis and Peter Müller},
   year          = {2026},
   eprint        = {2510.20514},
@@ -25,8 +24,7 @@
 }
 
 @misc{langchallanges25,
-  title         = {What Challenges Do Developers Face When Using Verification-Aware
-                   Programming Languages?},
+  title         = {What Challenges Do Developers Face When Using Verification-Aware Programming Languages?},
   author        = {Francisco Oliveira and Alexandra Mendes and Carolina Carreira},
   year          = {2025},
   eprint        = {2506.23696},
@@ -36,8 +34,7 @@
 }
 
 @article{impact25,
-  author     = {Mugnier, Eric and Zhou, Yuanyuan and Jhala, Ranjit and Coblenz,
-                Michael},
+  author     = {Mugnier, Eric and Zhou, Yuanyuan and Jhala, Ranjit and Coblenz, Michael},
   title      = {On the Impact of Formal Verification on Software Development},
   year       = {2025},
   issue_date = {October 2025},
@@ -47,17 +44,7 @@
   number     = {OOPSLA2},
   url        = {https://doi.org/10.1145/3763181},
   doi        = {10.1145/3763181},
-  abstract   = {Auto-active verifiers like Dafny aim to make formal methods
-                accessible to non-expert users through SMT automation. However,
-                despite the automation and other programmer-friendly features, they
-                remain sparsely used in real-world software development, due to the
-                significant effort required to apply them in practice. We
-                interviewed 14 experienced Dafny users about their experiences
-                using it in large-scale projects. We apply grounded theory to
-                analyze the interviews to systematically identify how auto-active
-                verification impacts software development, and to identify
-                opportunities to simplify the use, and hence, expand the adoption
-                of verification in software development.},
+  abstract   = {Auto-active verifiers like Dafny aim to make formal methods accessible to non-expert users through SMT automation. However, despite the automation and other programmer-friendly features, they remain sparsely used in real-world software development, due to the significant effort required to apply them in practice. We interviewed 14 experienced Dafny users about their experiences using it in large-scale projects. We apply grounded theory to analyze the interviews to systematically identify how auto-active verification impacts software development, and to identify opportunities to simplify the use, and hence, expand the adoption of verification in software development.},
   journal    = {Proc. ACM Program. Lang.},
   month      = oct,
   articleno  = {403},
@@ -92,7 +79,7 @@
   series    = {MODELS Companion '26}
 }
 
-@techreport{BarFT-RR-25,
+@techreport{smtlib2-7,
   author      = {Clark Barrett and Pascal Fontaine and Cesare Tinelli},
   title       = {{The SMT-LIB Standard: Version 2.7}},
   institution = {Department of Computer Science, The University of Iowa},
@@ -126,19 +113,15 @@
 @inproceedings{z3,
   title        = {Z3: An efficient SMT solver},
   author       = {De Moura, Leonardo and Bj{\o}rner, Nikolaj},
-  booktitle    = {International conference on Tools and Algorithms for the Construction and Analysis of Systems},
+  booktitle    = {International Conference on Tools and Algorithms for the Construction and Analysis of Systems},
   pages        = {337--340},
   year         = {2008},
   organization = {Springer}
 }
 
 @inbook{smt,
-  author    = {Barrett, Clark
-               and Tinelli, Cesare},
-  editor    = {Clarke, Edmund M.
-               and Henzinger, Thomas A.
-               and Veith, Helmut
-               and Bloem, Roderick},
+  author    = {Barrett, Clark and Tinelli, Cesare},
+  editor    = {Clarke, Edmund M. and Henzinger, Thomas A. and Veith, Helmut and Bloem, Roderick},
   title     = {Satisfiability Modulo Theories},
   booktitle = {Handbook of Model Checking},
   year      = {2018},
@@ -151,3 +134,39 @@
   url       = {https://doi.org/10.1007/978-3-319-10575-8_11}
 }
 
+@inproceedings{Dafny,
+  author    = {Leino, K. Rustan M.},
+  editor    = {Clarke, Edmund M. and Voronkov, Andrei},
+  title     = {Dafny: An Automatic Program Verifier for Functional Correctness},
+  booktitle = {Logic for Programming, Artificial Intelligence, and Reasoning},
+  year      = {2010},
+  publisher = {Springer Berlin Heidelberg},
+  address   = {Berlin, Heidelberg},
+  pages     = {348--370},
+  abstract  = {Traditionally, the full verification of a program's functional correctness has been obtained with pen and paper or with interactive proof assistants, whereas only reduced verification tasks, such as extended static checking, have enjoyed the automation offered by satisfiability-modulo-theories (SMT) solvers. More recently, powerful SMT solvers and well-designed program verifiers are starting to break that tradition, thus reducing the effort involved in doing full verification.},
+  isbn      = {978-3-642-17511-4}
+}
+
+@inproceedings{Why3,
+  author    = {Filli{\^a}tre, Jean-Christophe and Paskevich, Andrei},
+  editor    = {Felleisen, Matthias and Gardner, Philippa},
+  title     = {Why3 --- Where Programs Meet Provers},
+  booktitle = {Programming Languages and Systems},
+  year      = {2013},
+  publisher = {Springer Berlin Heidelberg},
+  address   = {Berlin, Heidelberg},
+  pages     = {125--128},
+  abstract  = {We present Why3, a tool for deductive program verification, and WhyML, its programming and specification language. WhyML is a first-order language with polymorphic types, pattern matching, and inductive predicates. Programs can make use of record types with mutable fields, type invariants, and ghost code. Verification conditions are discharged by Why3 with the help of various existing automated and interactive theorem provers. To keep verification conditions tractable and comprehensible, WhyML imposes a static control of aliases that obviates the use of a memory model. A user can write WhyML programs directly and get correct-by-construction OCaml programs via an automated extraction mechanism. WhyML is also used as an intermediate language for the verification of C, Java, or Ada programs. We demonstrate the benefits of Why3 and WhyML on non-trivial examples of program verification.},
+  isbn      = {978-3-642-37036-6}
+}
+
+@article{pathfinder,
+  title     = {Model checking java programs using java pathfinder},
+  author    = {Havelund, Klaus and Pressburger, Thomas},
+  journal   = {International Journal on Software Tools for Technology Transfer},
+  volume    = {2},
+  number    = {4},
+  pages     = {366--381},
+  year      = {2000},
+  publisher = {Springer}
+}

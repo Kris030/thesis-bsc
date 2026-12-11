@@ -1,20 +1,30 @@
 \chapter{Overview} % 5
 \label{chp:overview}
 
-\section{Running example}
-
-\svglisting{JavaBug}{Binary search implemented in Java}{lst:JavaBug}
-
-% short expl
-
 \section{Motivation}
-% programs like this are easy to write and get wrong
-% bug in running example (also in jdk)
-% would be great if there was a way to find it
-\cite{jdkbug}
+
+\Cref{lst:JavaBug} shows an older implementation of binary search in the Java standard library.
+At first glance, the function is correct, and very similar to the expected in other languages and even concrete implementations in standard libraries.
+However it contains a suble bug in the line computing the middle index.
+For large arrays \texttt{(low + high) / 2} can overflow, causing unexpected behaviours (exact behavior depends on the language used). 
+
+\svglisting{JavaBug}{An older binary search implementation in the Java standard library.}{lst:JavaBug}
+
+As explained by the function's author \cite{jdkbug}, the implementation was inspired by a classic computer science book, which also contained said bug.
+The existance of such a bug and the fact that it remained undetected for 9 years demonstrates that even simple programs solving well understood problems can contain unexpected errors.
+
+Finding bugs as quickly as possible is a major challange in software engineering and has been researched extensively with many available approaches.
+Early detection of bugs is desirable as it minimizes the damage the bug can do and the potential effort wasted on finding and fixing the issue.
+One of the earliest possible moments where a bug can be found is by while programming.
+Fortunately many tools exist that can help locate bugs during development.
 
 \section{Related Work}
+% TODO
+
 % Dafny, Java Pathfinder, etc  -  why not an existing solution
+\cite{pathfinder}
+\cite{Dafny}
+\cite{Why3}
 
 \section{\PromiseLang{}}
 % high level description of a language that helps with this

@@ -1,35 +1,35 @@
 \chapter{\bevezetes}
 \label{chp:introduction}
 
-Formal verification techniques have proved to be of great value in engineering critical software systems.
-% TODO: \cite{?}.
-However the use of formal verification methods in everyday software engineering have largely lagged behind their use in critical systems, despite their usefulness in the latter discipline. 
+Formal verification techniques have proven valueable in engineering critical software systems.
+However, the use of formal verification methods in everyday software engineering has largely lagged behind their use in critical systems, despite their usefulness in the latter. 
 This can be attributed to a multitude of reasons\cite{survey26}:
-the small amount of developers with the knowledge of how to use these techniques, due to their difficulty,
-lack of integration with the development environment, making everyday usage cumbersome,
+the small number of developers with the knowledge of how to use these techniques, due to their difficulty,
+lack of integration with development environments, making everyday usage cumbersome,
 insufficient automation of verification,
 poor performance of tooling,
-and the difficulty of using high granularity, complex language features\cite{langchallanges25}.
+and the difficulty of using high-granularity, complex language features\cite{langchallanges25}.
+Even for modern, well integrated tools like Dafny\cite{Dafny}, there is difficulty with adoption for large real-world projects\cite{impact25}.
 
-Therefore it can be concluded that the creation of a workflow where these challenges are addressed would be beneficial.
-The application of formal verification should be made easier, lowering the barrier of entry.
+Despite these challanges, it can be concluded that the creation of a workflow where these challenges are addressed is worth pursuing.
+Formal verification should be easier to apply, lowering the barrier to entry.
 Better integration into the process of development should be a priority.
 Performance should be a key consideration.
 In a general-purpose context, the amount and complexity of language features should be kept at a useful minimum.
 
 My main contributions are the following.
 \begin{itemize}
-\item I propose a workflow of using imperative languages employing formal verification.
+\item I propose a workflow for using imperative languages with formal verification.
 \item I introduce an imperative language supporting verification called \PromiseLang{}.
 \item I implement a tool capable of parsing, validating the \PromiseLang{} language, and checking the contracts embedded in the code.
-\item I conduct test using \PromiseLang{} demonstrating the usefulness of the approach.
+\item I conduct tests using \PromiseLang{} demonstrating the usefulness of the approach.
 \item Finally, I draw my conclusions about the approach and highlight where future work could be focused.
 \end{itemize}
 
-The rest of this work is structured as follows. % TODO
+The rest of this work is structured as follows.
 \Cref{chp:background} provides background on concepts used by \PromiseLang{} and this work.
 \Cref{chp:overview} gives a real example motivating the usage of \PromiseLang{}.
 \Cref{chp:promiselang} defines the \PromiseLang{} language.
-\Cref{chp:verifying-promiselang} defines how \PromiseLang{} can be verified.
-\Cref{chp:evaluation} goes into detail about the reference implementation, poses, and answers questions about the usability of \PromiseLang{}.
+\Cref{chp:verifying-promiselang} defines its verification process.
+\Cref{chp:evaluation} details the reference implementation, poses, and answers questions about \PromiseLang{}' usability.
 \Cref{chp:conclusion} summarizes the work and discusses avenues for future improvements.

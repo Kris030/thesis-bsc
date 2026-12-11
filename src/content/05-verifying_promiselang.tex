@@ -6,87 +6,77 @@ As many SMT solvers exist, SMT-LIB is used for compatibility with multiple solve
 The reference implementation uses Z3\cite{z3}, a popular SMT solver by Microsoft Research.
 
 As mentioned previously, \PromiseLang{} does not support pointers and references.
-This is because without a secondary system keeping track of mutability (for example a borrow checker, like the one in Rust), the value of variables could change at any point through pointers, without the solving backend's knowledge.
+The reason is that without a secondary system keeping track of mutability (for example, a borrow checker, like the one in the Rust language), the value of variables could change at any point through pointers, without the solving backend's knowledge.
 This would cause verification to become impractical.
 
 \section{Verification Architecture}
 \label{sec:verification-architecture}
 
-\begin{figure}[tbhp]
-    \centering
-    \includegraphics[width=\textwidth]{figures/out/architecture.excalidraw.svg.pdf}
-    \caption{The architecture of \PromiseLang{}}
-    \label{fig:arch}
-\end{figure}
-
-\PromiseLang{}'s verification architecture is a straightforward, single pass system.
+\PromiseLang{}'s verification architecture is a straightforward, single-pass system.
 Verification is performed on a per-function level.
 First, verification points are searched in a function.
-Then, for each verification point the code affecting the verification point gets translated to SMT-LIB, along with the promise.
-The generated SMT-LIB code is then checked by the solver backed.
+Then, for each verification point, the code affecting the verification point gets translated to SMT-LIB, along with the promise.
+The generated SMT-LIB code is then checked by the solver backend.
 If the promise is not satisfiable, then the solver generates a counterexample value for each variable.
 This counterexample is then parsed and displayed as error messages to the user.
 
 \section{Verification Points}
 \label{sec:verification-points}
 
-Verification points are points in the code, where a promise's satisfiability has to be checked.
-Promises can be explicitly attached to types by to user as explained in \cref{sec:promiselang-promises}.
+Verification points are points in the code where a promise's satisfiability has to be checked.
+Promises can be explicitly attached to types by the user, as explained in \cref{sec:promiselang-promises}.
 Promises and their respective verification points are also inserted automatically when necessary. 
 The target node of a promise is always an expression.
 
-The list of verification point types is the following.
+The list of verification point types is as follows.
 \begin{description}
 
-\item[Function call]
+\item[Function call:]
 When calling a function, the function arguments' promises have to be satisfied for the argument expressions.
 
-\item[Array indexing]
-When indexing an array, the indexing expression has to be less then the array's size to stay in bounds.
+\item[Array indexing:]
+When indexing an array, the indexing expression has to be less than the array's size to stay in bounds.
 Automatically inserted.
 
-\item[Return from function]
+\item[Return from function:]
 The returned value has to satisfy the return type's promises.
 
-\item[Variable declaration]
+\item[Variable declaration:]
 The initial value of the variable has to satisfy the variable type's promises.
 
-\item[Variable assignment]
+\item[Variable assignment:]
 The assigned value has to satisfy the variable type's promises.
-Special care has to be taken when assigning to a struct typed variable's member or an array's element.
+Special care has to be taken when assigning to a struct-typed variable's member or an array's element.
 For struct members, if there are any members of the struct with promises referencing the member to be assigned, that promise has to be checked.
 For array members, if there is a promise on the array type referencing the elements of the array, that promise has to be checked.
 
-\item[Struct literal member]
+\item[Struct literal member:]
 When creating a struct literal, all of its members have to satisfy the member type's promises.
 
-\item[Array literal element]
+\item[Array literal element:]
 When creating an array literal, all of its elements have to satisfy the element type's promises.
 
-\item[Type cast]
+\item[Type cast:]
 When casting a numeric expression to another numeric type, the expression has to be within the target type's range.
 Automatically inserted.
 
-\item[Divide or modulo expression]
-When performing division or modulo operations, the right hand side of the expression must not be zero.
+\item[Divide or modulo expression:]
+When performing division or modulo operations, the right-hand side of the expression must not be zero.
 Automatically inserted.
 
-\item[Addition, subtraction or multiplication expression]
+\item[Addition, subtraction or multiplication expression:]
 Inserted when performing regular addition, subtraction, or multiplication operations (not wrapping or saturating versions of them) on integers.
 The output of the operation must not be outside the range of the integer type.
 Automatically inserted.
 
-\item[Assertion]
+\item[Assertion:]
 An assert statement requires the asserted expression to be true.
 
 \end{description}
 
-When using \PromiseLang{} in an IDE, the LSP provides a facility for displaying text hints inserted into the code through inlay hints.
-This feature can be used (as in the reference implementation) to display the verification point to the user, making the verification process easier to reason about.
-
 \section{Translating to SMT lib}
 
-The goal of the translating to SMT-LIB is to translate the whole context of the context of the target promise and to find out whether the promise can be satisfied or not.
+The goal of translating to SMT-LIB is to translate the whole context of the target promise and to find out whether the promise can be satisfied or not.
 
 Translating to SMT-LIB is done in a recursive manner, starting from the block statement of the function body.
 Each node in the source \PromiseLang{} AST has its children translated with their separate rules and then assembled with the parent node's rule.
@@ -94,27 +84,26 @@ Variables and function parameters are declared as unbounded variables in SMT-LIB
 This is done until reaching the statement containing the verification point's target expression.
 
 The verification point's statement is not wholly translated, as statements' effects are only realized after the statement.
-Instead, in place of that statement, just the conjunction of the verification point's promises' negations are translated.
-The promises need to be negated, because as mentioned in \cref{sec:verification-architecture}, a counterexample is shown to the user when the promise fails.
+Instead, in place of that statement, only the verification point's promises' negations are translated.
+The promises' expressions need to be negated, because as mentioned in \cref{sec:verification-architecture}, a counterexample is shown to the user when the promise fails.
 The solver only produces an example when the checked expression is satisfiable.
-Therefore to obtain a counterexample, the SMT-LIB expression has to be satisfiable when the promise is not satisfiable.
+Therefore, to obtain a counterexample, the SMT-LIB expression has to be satisfiable when the promise is not satisfiable.
 
-Promise subject references can be encountered when translating the bodies of promise attachments.
-To allow translation to resolve the concrete promise subject, expression translation passes along a ``promise inline context'' (added when the verification point is reached), which contains references to the promise's subject, and its arguments if there are any.
-When encountering the promise subject, or a promise argument, it is replaced with the subject / argument in the context.
+Promise subject references, denoted by \texttt{\$}, can be encountered when translating the bodies of promise attachments.
+When encountering the promise subject, it is replaced with the expression on which the promise was placed.
 
 \subsection{Types}
 
 SMT-LIB has a simple type system that can mostly represent \PromiseLang{}'s types without needing workarounds.
-An exception is function types as discussed in \cref{sec:future-work}.
+An exception is function types, as discussed in \cref{sec:future-work}.
 
 Primitive types are converted as described as follows.
 Integer types (\texttt{uN, iN, usize, isize}) are converted to SMT-LIB's arbitrarily sized \texttt{BitVec} types.
-There are most signed / unsigned arithmetic operations are defined on \texttt{BitVec}s and they also support overflow (it is their default behaviour).
+There are most signed / unsigned arithmetic operations are defined on \texttt{BitVec}s, and they also support overflow (it is their default behaviour).
 \texttt{bool} is completely equivalent to SMT-LIB's \texttt{Bool} type.
 
-Fixed size arrays can be converted to SMT-LIB arrays with the indexing type always set to a \texttt{BitVec} the same size as \texttt{usize}.
-Dynamically sized arrays have to store their size along with the array, therefore a datatype is generated with a length and an array member.
+Fixed-size arrays can be converted to SMT-LIB arrays with the indexing type always set to a \texttt{BitVec} the same size as \texttt{usize}.
+Dynamically sized arrays have to store their size along with the array; therefore, a datatype is generated with a length and an array member.
 
 Promises attached to types can not be directly translated, as SMT-LIB does not support adding predicates on types
 \footnote{This is no longer true in SMT-LIB 3, which had yet to exist when \PromiseLang{} was designed. See \cref{sec:future-work} for more details.}.
@@ -126,12 +115,12 @@ Promises attached to types can not be directly translated, as SMT-LIB does not s
 \subsection{Expressions}
 \label{sec:translate-expression}
 
-For the most part expressions get converted to SMT-LIB to the same expression represented in SMT-LIB.
-Because \PromiseLang{}'s integer types are all bounded they get translated to SMT-LIB's arbitrarily sized \texttt{BitVec} types.
-SMT-LIB notably lacks saturating integer operations and always expects wrapping behaviour, therefore custom saturating operations are implemented with N+1 bit arithmetic thanks to SMT-LIB's arbitrary sized BitVec types.
+For the most part, expressions get converted to SMT-LIB to the same expression represented in SMT-LIB.
+Because \PromiseLang{}'s integer types are all bounded, they get translated to SMT-LIB's arbitrarily sized \texttt{BitVec} types.
+SMT-LIB notably lacks saturating integer operations and always expects wrapping behaviour; therefore, custom saturating operations are implemented with \texttt{N+1}-bit arithmetic thanks to SMT-LIB's arbitrary-sized BitVec types.
 
-The solver assumes all functions are pure, however effectful function calls' return values can not be related to their inputs.
-Therefore each effectful function call in the translation calls a different declaration of the target function, to prevent the solver from deducing they can be equal.
+The solver assumes all functions are pure; however, effectful function calls' return values can not be related to their inputs.
+Therefore, each effectful function call in the translation calls a different declaration of the target function, to prevent the solver from deducing they can be equal.
 
 \Cref{lst:TranslationExpression} shows an expression in PromiseLang and its SMT-LIB translation.
 
@@ -140,21 +129,22 @@ Therefore each effectful function call in the translation calls a different decl
 \subsection{Expression statement}
 
 The lack of pointers, references, and assignment expressions prevents expressions from creating side effects in the program's state.
-Although effectful function calls create side effects outside the program, the effect only be observed when assigning the return value to the state in the program, or branching on it.
-In conclusion expression statements can not have an effect on the program state and can therefore be omitted during translation.
+Although effectful function calls create side effects outside the program, the effect can only be observed when assigning the return value to the state in the program, or branching on it.
+In conclusion, expression statements can not have an effect on the program state and can therefore be omitted during translation.
 
 \subsection{Variable Declaration}
 \label{sec:translate-variable-declaration}
 
+% TODO
 
 \subsection{Assignment statement}
 \label{sec:translate-assignment-statement}
 
-In \PromiseLang{} assignment (not initialization) causes an update of the value of a variable.
+In \PromiseLang{}, assignment (not initialization) causes an update of the value of a variable.
 However, as mentioned before, SMT-LIB only supports mathematical equality.
-This means, that unlike in \PromiseLang{}, subsequent assignments to a variable only leads to a contradiction.
+This means that unlike in \PromiseLang{}, subsequent assignments to a variable only lead to a contradiction.
 To avoid this, Static Single Assignment (SSA) is used.
-SSA requires variables only get assigned to once, and subsequent assignments create new variables.
+SSA requires that variables only get assigned to once, and subsequent assignments create new variables.
 This is taken into account when translating to SMT-LIB.
 Each assignment creates a new version of the variable.
 
@@ -163,7 +153,7 @@ Each assignment creates a new version of the variable.
 \subsection{Block statement}
 \label{sec:translate-block-statement}
 
-In \PromiseLang{} a block statement is an ordered sequence of statements.
+In \PromiseLang{}, a block statement is an ordered sequence of statements.
 The translation of a block statement to SMT-LIB is the conjunction of said statements.
 
 An example can be seen in \cref{lst:TranslationBlockStatement}.
@@ -173,11 +163,11 @@ An example can be seen in \cref{lst:TranslationBlockStatement}.
 \subsection{If-else statement}
 \label{sec:translate-if-statement}
 
-If statements are translated differently based on where the verification point is.
+If-statements are translated differently based on where the verification point is.
 There are four possible cases.
 
-In the first case, the verification point is inside the if's body (true path), it can be translated as the condition's (translated as an expression as shown in \cref{sec:translate-expression}) conjunction with the body block (translated as a block statement as shown in \cref{sec:translate-block-statement}).
-Similarly, if the verification point is inside the the else block (false path), the same rule can be applied but with the condition negated.
+In the first case, the verification point is inside the if's body (true path); it can be translated as the condition (translated as an expression as shown in \cref{sec:translate-expression}) conjoined with the body block (translated as a block statement as shown in \cref{sec:translate-block-statement}).
+Similarly, if the verification point is inside the else block (false path), the same rule can be applied but with the condition negated.
 
 In the second case, if the verification point is outside the if's body (therefore after the if statement), the execution of the program can take multiple paths, depending on the condition.
 There are two possible scenarios.
@@ -185,16 +175,14 @@ There are two possible scenarios.
 In the third case, the verification point is after the if statement, and the if has no else block.
 We can translate the if as described in the first case.
 Furthermore, in this case, we have to also account for when the if's body does not get executed, because of variable assignments.
-As stated in \cref{sec:translate-assignment-statement}, each assignment creates a new variable, this is also true in the body of if statements.
+As stated in \cref{sec:translate-assignment-statement}, each assignment creates a new variable; this is also true in the body of if statements.
 To represent these semantics correctly in SMT-LIB, the newly created variable versions have to be ``joined'' with their original versions.
 This operation is commonly called the $\phi$ (Phi) function in SSA, which is a function that chooses different values based on control flow.
-In SMT-LIB the $\phi$ function can be emulated with creating a new version of the variable, and creating a disjunction of assignments to it with the version before the if, and the last version created in the if's body.
+In SMT-LIB, the $\phi$ function can be emulated by creating a new version of the variable and creating a disjunction of assignments to it with the version before the if, and the last version created in the if's body.
 
 In the fourth case, the verification point is after the if statement, and the if has an else block.
-% TODO: prepended is probably not the right word
-The result is a disjunction of the true and the false path (both prepended with the condition and the negated condition respectively).
-Variable assignments has to be taken into account in this case as well.
-% TODO: similarly used too much
+The result is a disjunction of the true and the false path (both affixed with the condition and the negated condition respectively).
+Variable assignments have to be taken into account in this case as well.
 Similarly to the third case, they have to be ``joined''.
 The new variable can now be assigned to either the latest new variable version in each branch, or the version before the if statement, if one of the branches does not contain an assignment for that variable.
 
@@ -203,29 +191,21 @@ The new variable can now be assigned to either the latest new variable version i
 \subsection{Loop}
 \label{sec:translate-loop}
 
-The verification of loops is complicated because the number of iterations is generally unknown beforehand.
-A simple example demonstrating this is a loop which runs until the user stops it (interactively, not choosing the number of iterations in advance) and the loop body increments a variable.
-In this example, a promise using the incremented variable's value is undecidable without additional restrictions, as the number of iterations is impossible to know in advance. 
-
-While promises on variables do act as invariants, they are not enough themselves, as they can not establish connections between consequent iterations.
-Although heuristics can be created for such scenarios, a general algorithm is impossible (for turing complete programming languages, such as \PromiseLang{}), as per the halting problem and Rice's theorem.
-For example, a loop summing a variable leaving the variable larger than it was before would need a manual loop invariant stating that the value is larger than in the previous iteration.
-
-There are techniques for verifying loops, but for simplicity's sake, PromiseLang does not support them.
-
 For verification points inside the loop, the loop's body is translated as a regular block statement.
 However, the solver can draw invalid conclusions when there are variables that are declared outside the loop but assigned to inside the loop.
 To avoid this, such variables are redeclared (making their values unbound again) before the loop, to sever any ties to their values from outside the loop and from the previous iteration.
 
-When verification points are in a block statement that contains a loop (before the verification point), the loops inside is similarly be disconnected.
+When verification points are in a block statement that contains a loop (before the verification point), the loop's inside is similarly to be disconnected.
 Variables used in the loop are redeclared after the loop.
-As such, the loop's body has no effect, and does not need to be translated at all.
+As such, the loop's body has no effect and does not need to be translated at all.
+
+\Cref{lst:TranslationLoop} shows a verification point in a loop body translated.
 
 \subsection{While Loop}
 
 Similarly to regular loops, variables assigned in while loops are disconnected from their surroundings.
-As the if statement, inside the while loop, its condition can be assumed to be true.
-The inside of the loop is then translated as a regular loop is.
+As with an if statement, inside the while loop, its condition can be assumed to be true.
+The inside of the loop is then treated as a regular loop.
 
 If a while loop does not contain a break statement, it can be guaranteed that its condition is false after the loop has exited.
 This can be used as a ``guard'' as discussed in the next section.
@@ -233,21 +213,30 @@ This can be used as a ``guard'' as discussed in the next section.
 \subsection{Return, break, continue statements}
 
 As control flow can not directly be translated to SMT-LIB, these statement types do not get directly translated to anything.
-Instead their presence modifies how other control flow is translated.
+Instead, their presence modifies how other control flow is translated.
 
-For example, when an if contains a return in its body (directly, not nested in other control flow), it is known that after, that the if's condition can not be true, and its body was not executed.
-This is because even if the condition was true, and its was executed, the return always prevents that execution path from continuing.
+For example, when an if contains a return in its body (directly, not nested in other control flow), it is known that after that the if's condition can not be true and its body was not executed.
+This is because even if the condition was true and its body was executed, the return always prevents that execution path from continuing.
 The rest of the block statement containing the if can then be conjoined with the assumptions mentioned. 
 This is particularly useful when using ``guards'', as seen in \cref{lst:TranslationIfFlow}.
-Guards are ifs that return if a condition does not hold, making the code readable by removing nesting.
+Guards are if statements that return if a condition does not hold, making the code readable by removing nesting.
 
-\svglistingtfromto{TranslationIfFlow}{An guard if statement in \PromiseLang{} and its translation in SMT-LIB}
+\svglistingtfromto{TranslationIfFlow}{A guard if statement in \PromiseLang{} and its translation in SMT-LIB}
 
-Inside loops break and continue have a similar effect, and can be used to create guards.
+Inside loops, break and continue have a similar effect, and can be used to create guards.
 
 \subsection{Assert Statement}
 
-Assert statements do not affect to program, and are therefore omitted from the result.
+Assert statements do not affect the program, and are therefore omitted from the result.
+
+\subsection{\texttt{\$old}}
+
+As explained in \cref{sec:promiselang-promises}, \texttt{\$old} refers to a variable's previous value.
+In general, a variable's previous value is stored in its previous SSA version.
+An exception is when a variable is mutated in a loop.
+As described in \cref{sec:translate-loop}, such variables are redeclared before the loop body.
+Inside the loop body, but before their first mutation, the ``previous'' value of the variable can be considered itself (as in the version that was redeclared before the loop body).
+This does not cause an issue, as these redeclarations do not have any constraints on their values (outside of the promises attached to their types).
 
 \section{Displaying Counterexamples}
 
@@ -255,22 +244,22 @@ As explained in \cref{sec:verification-architecture}, promises are negated to al
 This counterexample can then be queried from the solver and reported back to the user.
 Showing useful counterexamples to the user is really important for a great user experience.
 There are multiple ways to improve the shown counterexample.
-Since translation involves converting the program to SSA form, the intermediate values of variables can be show as a trace, instead of just the value at the verification point.
+Since translation involves converting the program to SSA form, the intermediate values of variables can be shown as a trace, instead of just the value at the verification point.
 Even though the statement containing the verification point does not affect the verification result, its result can be saved to allow the user to better understand the line of code where the error is found.
 
 When parsing the output model of the solver, the type of its \PromiseLang{} counterpart has to be taken into account.
-SMT-LIB \texttt{BitVec}s use a two's complement representation, and do not keep track of whether the value is signed or unsigned.
-Therefore when parsing signed integers in the result, they have to be converted to the appropriate integer type.
+SMT-LIB \texttt{BitVec}s use a two's complement representation and do not keep track of whether the value is signed or unsigned.
+Therefore, when parsing signed integers in the result, they have to be converted to the appropriate integer type.
 
-Without additional parameterization, most SMT solvers find examples that are the fastest to obtain or the simplest for the solver to implement implementing.
-As a result these examples are often near boundaries of numeric types.
-Even though these are techically correct examples, they are most often they hard for a human to interpret.
-For example the \texttt{usize} \PromiseLang{} type, which is very common (as it is the type with which arrays are indexed), has a wide numeric range of $[0, 2^{64} - 1]$.
+Without additional parameterization, most SMT solvers find examples that are the fastest to obtain or the simplest for the solver to implement.
+As a result, these examples are often near boundaries of numeric types.
+Even though these are technically correct examples, they are most often hard for a human to interpret.
+For example, the \texttt{usize} \PromiseLang{} type, which is very common (as it is the type with which arrays are indexed), has a wide numeric range of $[0, 2^{64} - 1]$.
 Receiving $18\,446\,744\,073\,709\,551\,615$ as a counterexample for an array indexing error is quite impractical if the array has a small known size.
-Addressing this is not trivial, as the generated values depend on the internals of the solver, however some solvers provide facilites that can help alleviate this issue.
+Addressing this is not trivial, as the generated values depend on the internals of the solver; however, some solvers provide facilities that can help alleviate this issue.
 The Z3 solver, for example, can be instructed to minimize the value of a variable.
-Minimizing all variables' values can hinder the solver's performance, therefore care should be taken with how minimization is applied.
-Z3 also supports soft constraints, and soft assertions.
+Minimizing all variables' values can hinder the solver's performance; therefore, care should be taken with how minimization is applied.
+Z3 also supports soft constraints and soft assertions.
 Soft constraints can improve performance and still provide best-effort minimization.
-Soft assertions could be used to try to steer the solver to find simpler execution paths, by soft asserting the negations of if statements, encouraging the solver to find a counterexample where the if does not execute.
-Overall there is a lot to be explored around findig good counterexamples, but it heavily depends on the solving backend.
+Soft assertions could be used to try to steer the solver to find simpler execution paths by soft asserting the negations of if statements, encouraging the solver to find a counterexample where the if does not execute.
+Overall, there is a lot to be explored around finding good counterexamples, but it heavily depends on the solving backend.

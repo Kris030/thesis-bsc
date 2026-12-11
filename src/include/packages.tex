@@ -77,38 +77,3 @@
 \usepackage{caption}
 \usepackage{indentfirst}
 \usepackage{tocbibind}
-
-\newcommand{\svglisting}[3]{
-    \begin{figure}[tbhp]
-        \centering
-        \includegraphics{figures/out/#1.svg.pdf}
-        \captionof{lstlisting}{#2}
-        \label{#3}
-    \end{figure}
-}
-
-% \usepackage{tikz}
-
-\newcommand{\svglistingtfromto}[2]{
-    \begin{figure}[tbhp]
-        \centering
-        \begin{minipage}[c]{0.45\linewidth}
-            \centering
-            \includegraphics[width=\linewidth]{figures/out/#1.promiselang.svg.pdf}
-        \end{minipage}
-        \hfill
-        $\rightarrow$
-        % \begin{tikzpicture}
-        %     \draw[dashed, gray] (0,0) -- (0,3cm);
-        % \end{tikzpicture}
-        \hfill
-        \begin{minipage}[c]{0.45\linewidth}
-            \centering
-            \includegraphics[width=\linewidth]{figures/out/#1.smt2.svg.pdf}
-        \end{minipage}
-        \captionof{lstlisting}{#2}
-        \label{lst:#1}
-    \end{figure}
-}
-
-\newcommand{\PromiseLang}{\texttt{PromiseLang}}

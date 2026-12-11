@@ -1,46 +1,49 @@
 \chapter{Conclusion} % 5
 \label{chp:conclusion}
 
-\Cref{chp:introduction} lists shortcomings of existing program verification techniques.
-As demonstrated by \cref{sec:research-questions}, a proper implementation of \PromiseLang{} or a similar language, can be a useful software engineering tool and address thse shortcomings.
+As \Cref{chp:introduction} discusses, program verification is a very useful tool used in certain branches of software engineering, yet it has not reached wide-scale adoption.
+A lot of existing tools have inadequacies centered around ease of use.
+\Cref{chp:promiselang} introduces \PromiseLang{}, a language with verification capabilities, that aims to provide an easy-to-learn, good user experience.
+The specifics of verifying \PromiseLang{} are detailed in \Cref{chp:verifying-promiselang}.
+As demonstrated by \cref{chp:evaluation}, a full implementation of \PromiseLang{} can be a useful software engineering tool and can help address issues in real programs.
 
-% kérdésekre jó választ kaptam => jó
-% callback a kontextusra, motivációra
-% elméleti, gyakorlati kontribúciók felsorolása
-% limitations, future potential
-%  - $old, $ret
+My contributions were (as outlined in \cref{chp:introduction}) designing the \PromiseLang{} programming language, implementing a prototype version of a tool capable of parsing, validating, and verifying \PromiseLang{}, and evaluating its capabilities.
+
+\section{Limitations}
+\label{sec:limitations}
+
+The verification of loops can be complicated since the number of iterations is generally unknown beforehand.
+A simple example demonstrating this is a loop running until the user stops it (interactively, not choosing the number of iterations in advance) with the loop's body incrementing a variable.
+In this example, a promise using the incremented variable's value is undecidable without additional restrictions, as the number of iterations is impossible to know in advance. 
+While promises on variables do act as invariants, they are not always enough themselves, as additional invariants may be needed.
+Techniques exist that allow for better verification of loops, but for simplicity's sake, PromiseLang does not support them.
+
+
 
 \section{Future work}
 \label{sec:future-work}
 
-No engineering project can be called truly complete, as such, \PromiseLang{} has a list of possible improvements as well.
+No engineering project can be called truly complete; as such, \PromiseLang{} has a list of possible improvements as well.
 
-The most obvious candidate would be the improvement of loop verification as briefly discussed in \cref{sec:translate-loop}.
-To aid this, \texttt{\$old} could be referenced in promises on variables.
-\texttt{\$old} would resolve to the previous SSA version of the variable, or the version from the previous iteration in a loop.
-
-% TODO: is $ret a good idea?
-% Another improvement could be the introducion of a \texttt{\$ret} reference in promise attachments, which would allow for promises to reference the return value of the function.
-% An example usage is shown in \cref{lst:ExampleRetPromise}.
-
-% \svglisting{ExampleRetPromise}{A function parameter with a promise referencing the return value of the function}{lst:ExampleRetPromise}
+The most obvious candidate would be the improvement of loop verification as discussed in \cref{sec:limitations}.
+Loops' bodies could be verified separately, as if they were ``functions'', and separate cases could be considered.
 
 Many of these improvements are concerned with the implementation.
 
 The current approach of generating SMT-LIB from the AST (Abstract Syntax Tree) of the \PromiseLang{} source is more fragile and less powerful than using the CFG (Control Flow Graph).
-SSA forms of programs can efficiently be obtained from the CFG.
+SSA forms of programs can be efficiently obtained from the CFG.
 Taking this idea further, the implementation would gain a lot from introducing intermediate representations, as is common in the world of compilers.
-The reference implementation did not make use of these techniques, as they also introduce a lot of up-front complexity, which was unfeasable to implement in a prototype.
+The reference implementation did not make use of these techniques, as they also introduce a lot of up-front complexity, which was infeasible to implement in a prototype.
 
-The SMT-LIB specifications provides many useful builtin operations which could be introduced as builtin functions in \PromiseLang{}.
-Among others string operations, trigonometric functions, regular expressions, and . %TODO
+The SMT-LIB specification provides many useful built-in operations which could be introduced as built-in functions in \PromiseLang{}.
+Among others are string operations, trigonometric functions, and regular expressions.
 
-Another oppurtunity for supporting more features and greatly simplfying the process of translation to SMT-LIB is the release SMT-LIB3.
-At the time of writing STM-LIB's newest version is \texttt{2.7}.
-However there is an unreleased proposal for version \texttt{3}.
-The while the new version is backward compatible, it introduces many useful constructs.
+Another opportunity for supporting more features and greatly simplifying the process of translation to SMT-LIB is the release of SMT-LIB3.
+At the time of writing, STM-LIB's newest version is \texttt{2.7}.
+However, there is an unreleased proposal for version \texttt{3}.
+While the new version is backward compatible, it introduces many useful constructs.
 The most important new features are dependent and refinement types, which would allow a more direct translation of \PromiseLang{}.
-Also relevant for \PromiseLang{} is that STM-LIB3 supports function types, making function types and higher order functions verifiable.
+Also relevant for \PromiseLang{} is that STM-LIB3 supports function types, making function types and higher-order functions verifiable.
 
 Introducing (non-capturing) function literals could make development easier.
 
