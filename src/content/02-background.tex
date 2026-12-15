@@ -12,15 +12,17 @@ For example, used in a programming language, refinement types can constrain the 
 \section{Contract-Based Verification and Compositional Verification}
 \label{sec:bg-compositional-verif}
 
+% TODO
+
 \section{SMT-LIB}
 \label{sec:bg-smtlib}
 
-SMT-LIB\cite{smtlib} is an international initiative aimed at facilitating research and development in Satisfiability Modulo Theories\cite{smt} (SMT).
+SMT-LIB~\cite{smtlib} is an international initiative aimed at facilitating research and development in Satisfiability Modulo Theories~\cite{smt} (SMT).
 Its purpose is to decouple problem statements, specifications of background theories and logics, and benchmarks from solver implementations.
 SMT-LIB provides an input/output language for defining SMT problems and communicating with solvers.
-The following description is about SMT-LIB 2.7, the most recent version as of the time of writing\cite{smtlib2-7}.
+The following description is about SMT-LIB 2.7, the most recent version as of the time of writing~\cite{smtlib2-7}.
 
-As it is mainly intended for machine generation and consumption, not for human usage, the language's syntax is based on S-expressions\cite{mccarthy1960recursive}.
+As it is mainly intended for machine generation and consumption, not for human usage, the language's syntax is based on S-expressions~\cite{mccarthy1960recursive}.
 The SMT-LIB source is made up of commands, the most important of which are \texttt{assert}, \texttt{declare-const}, \texttt{declare-datatype}, and \texttt{declare-fun}.
 A number of other commands are supported, which provide additional metadata to the solver, set parameters of the solver, among others.
 
@@ -36,7 +38,7 @@ The sorts (types of values) defined by SMT-LIB that are relevant to verifying \P
 \texttt{BitVec}s are numeric types defined by the number of bits they are stored on.
 \texttt{BitVec}s use a two's complement representation and do not differentiate signed and unsigned values; instead, operations have signed and unsigned counterparts.
 \texttt{(\_ BitVec n)} is the sort of bitvectors whose length is \texttt{n}.
-IEEE floating-point numbers\cite{ieee754} can be represented by \texttt{Float32} and \texttt{Float64}.
+IEEE floating-point numbers~\cite{ieee754} can be represented by \texttt{Float32} and \texttt{Float64}.
 Floats also require specifying the rounding mode for most operations.
 The default rounding mode specified in the IEEE 754 standard is RNE (Round Nearest ties to Even), and almost all modern implementations use it.
 However, if needed, SMT-LIB can use the other, less common rounding modes as well.

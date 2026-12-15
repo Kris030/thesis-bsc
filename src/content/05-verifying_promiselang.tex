@@ -3,7 +3,7 @@
 
 Because verifying arbitrary code requires solving complex logical statements, an SMT (Satisfiability Modulo Theories) solver is used as a backend.
 As many SMT solvers exist, SMT-LIB is used for compatibility with multiple solvers.
-The reference implementation uses Z3\cite{z3}, a popular SMT solver by Microsoft Research.
+The reference implementation uses Z3~\cite{z3}, a popular SMT solver by Microsoft Research.
 
 As mentioned previously, \PromiseLang{} does not support pointers and references.
 The reason is that without a secondary system keeping track of mutability (for example, a borrow checker, like the one in the Rust language), the value of variables could change at any point through pointers, without the solving backend's knowledge.

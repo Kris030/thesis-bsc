@@ -3,7 +3,7 @@
 
 \section{Reference Implementation}
 
-The source code for the reference implementation for \PromiseLang{} is available online\cite{GitSch}.
+The source code for the reference implementation for \PromiseLang{} is available online~\cite{GitSch}.
 \PromiseLang{}'s source code is written in TypeScript, a superset of JavaScript with type checking.
 TypeScript was chosen as it is well known in the software industry; it is less error-prone than JavaScript, but can be executed in web browsers and on most platforms via NodeJS.
 
@@ -11,7 +11,7 @@ Z3 was chosen for the SMT solving backend.
 Z3 is a popular open-source solver with theorem proving capabilities.
 Z3 was chosen because it is easy to use and has a WASM (WebAssembly) build, which can be used with its TypeScript bindings.
 
-The implementation uses Langium\cite{langium}, an open-source library that helps create languages.
+The implementation uses Langium~\cite{langium}, an open-source library that helps create languages.
 Langium was chosen because it defines a format in which the language's grammar can easily be expressed, and then provides facilities to parse and validate that language.
 Langium also implements the Language Server Protocol (LSP), which can power code completion, go-to-definition, and other useful features for code editors implementing it.
 With Langium's LSP implementation, an extension was created for VS Code for \PromiseLang{}, with the aforementioned features.
@@ -43,9 +43,9 @@ When encountering the promise subject, or a promise argument, it is replaced wit
 
 % case study: 
 
-\section{What kind of programs can be expressed in PromiseLang?}
+\subsection{What kind of programs can be expressed in PromiseLang?}
 % (can pl express problems people care about)
-% implement turing machine
+% TODO: implement turing machine
 
 \Cref{lst:ExampleTuringMachine} shows an implementation of a Turing machine in \PromiseLang, thus making it Turing-complete.
 
@@ -54,8 +54,18 @@ When encountering the promise subject, or a promise argument, it is replaced wit
 While Turing-completeness implies \PromiseLang{} can technically do everything other programming languages can, . % TODO
 
 
-\section{Does PromiseLang help with fixing logical errors in a program?}
-% multi function program, show 
+\subsection{Does PromiseLang help with fixing logical errors in a program?}
+% TODO: multi function program, show 
 
-\section{Does PromiseLang scale for larger programs? (copy paste 1k lines)}
-% time
+\subsection{Does PromiseLang scale for larger programs? (copy paste 1k lines)}
+% TODO: time
+
+
+\section{Limitations}
+\label{sec:limitations}
+
+The verification of loops can be complicated since the number of iterations is generally unknown beforehand.
+A simple example demonstrating this is a loop running until the user stops it (interactively, not choosing the number of iterations in advance) with the loop's body incrementing a variable.
+In this example, a promise using the incremented variable's value is undecidable without additional restrictions, as the number of iterations is impossible to know in advance. 
+While promises on variables do act as invariants, they are not always enough themselves, as additional invariants may be needed.
+Techniques exist that allow for better verification of loops, but for simplicity's sake, PromiseLang does not support them.

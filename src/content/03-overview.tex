@@ -10,7 +10,7 @@ For large arrays \texttt{(low + high) / 2} can overflow, causing unexpected beha
 
 \svglisting{JavaBug}{An older binary search implementation in the Java standard library.}{lst:JavaBug}
 
-As explained by the function's author \cite{jdkbug}, the implementation was inspired by a classic computer science book, which also contained said bug.
+As explained by the function's author~\cite{jdkbug}, the implementation was inspired by a classic computer science book, which also contained said bug.
 The existance of such a bug and the fact that it remained undetected for 9 years demonstrates that even simple programs solving well understood problems can contain unexpected errors.
 
 Finding bugs as quickly as possible is a major challange in software engineering and has been researched extensively with many available approaches.
@@ -19,14 +19,25 @@ One of the earliest possible moments where a bug can be found is by while progra
 Fortunately many tools exist that can help locate bugs during development.
 
 \section{Related Work}
-% TODO
 
-% Dafny, Java Pathfinder, etc  -  why not an existing solution
-\cite{pathfinder}
-\cite{Dafny}
-\cite{Why3}
+There have long been efforts for formally verfiying parts of large existing projects.
+As these projects are usually written in established languages that do not support verification, many annotation based verification tools have been created.
+Since the target language provides no syntax for inserting specifications and constraints, annotation require them to be written into comments or other metadata the target language supports.
+Java Pathfinder~\cite{pathfinder} is an example of an annotation based tool, that can find deadlocks, data races, and unhandled exceptions in Java programs.
+Other well-known examples are JML~\cite{JML}, Frama-C~\cite{framac}, and F*~\cite{fstar}.
+Although annotation based tools can perform well in finding bugs in the code, since their target language does not support verification they have some inherent limitations.
+Being an extarnal tool also makes the verification process less coupled to development, therefore worsening the user experience.
+
+Other projects choose to undertake creating new languages that support verification.
+Such projects, for example, are Why3~\cite{Why3}, , and Dafny~\cite{Dafny}.
+Some of these languages have .
+
+
+% why not an existing solution
 
 \section{\PromiseLang{}}
+
+
 % high level description of a language that helps with this
 
 % \svglisting{}{}{}

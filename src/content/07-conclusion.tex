@@ -9,17 +9,6 @@ As demonstrated by \cref{chp:evaluation}, a full implementation of \PromiseLang{
 
 My contributions were (as outlined in \cref{chp:introduction}) designing the \PromiseLang{} programming language, implementing a prototype version of a tool capable of parsing, validating, and verifying \PromiseLang{}, and evaluating its capabilities.
 
-\section{Limitations}
-\label{sec:limitations}
-
-The verification of loops can be complicated since the number of iterations is generally unknown beforehand.
-A simple example demonstrating this is a loop running until the user stops it (interactively, not choosing the number of iterations in advance) with the loop's body incrementing a variable.
-In this example, a promise using the incremented variable's value is undecidable without additional restrictions, as the number of iterations is impossible to know in advance. 
-While promises on variables do act as invariants, they are not always enough themselves, as additional invariants may be needed.
-Techniques exist that allow for better verification of loops, but for simplicity's sake, PromiseLang does not support them.
-
-
-
 \section{Future work}
 \label{sec:future-work}
 
