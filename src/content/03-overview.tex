@@ -21,16 +21,19 @@ Fortunately many tools exist that can help locate bugs during development.
 \section{Related Work}
 
 There have long been efforts for formally verfiying parts of large existing projects.
-As these projects are usually written in established languages that do not support verification, many annotation based verification tools have been created.
+As these projects are usually written in established languages (most frequently popular imperative languages) that do not support verification, many annotation based tools have been created.
 Since the target language provides no syntax for inserting specifications and constraints, annotation require them to be written into comments or other metadata the target language supports.
-Java Pathfinder~\cite{pathfinder} is an example of an annotation based tool, that can find deadlocks, data races, and unhandled exceptions in Java programs.
-Other well-known examples are JML~\cite{JML}, Frama-C~\cite{framac}, and F*~\cite{fstar}.
+Java~Pathfinder~\cite{pathfinder} is an example of an annotation based tool, that can find deadlocks, data races, and unhandled exceptions in Java programs.
+Other well-known examples are JML~\cite{JML}, and Frama-C~\cite{framac}.
 Although annotation based tools can perform well in finding bugs in the code, since their target language does not support verification they have some inherent limitations.
 Being an extarnal tool also makes the verification process less coupled to development, therefore worsening the user experience.
 
-Other projects choose to undertake creating new languages that support verification.
-Such projects, for example, are Why3~\cite{Why3}, , and Dafny~\cite{Dafny}.
-Some of these languages have .
+Some projects seek to extend the target language.
+LiquidHaskell~\cite{liquidhaskell} is built on top of the Haskell language, and SPARK~\cite{sparkada} extends the Ada language.
+
+Other projects choose to undertake creating new languages that natively support verification.
+Such projects, for example, are Dafny~\cite{Dafny}, Why3~\cite{Why3}, and F*~\cite{fstar}, .
+Some of these languages have been succesfully used in production applications.
 
 
 % why not an existing solution
