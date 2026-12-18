@@ -137,26 +137,26 @@
         \centering
         \includegraphics[#1]{figures/out/#2.svg.pdf}
         \captionof{lstlisting}{#3}
-        \label{#4}
+        \label{lst:#2}
     \end{figure}
 }
 
-\newcommand{\svglistingtfromto}[2]{
+\NewDocumentCommand{\svglistingtfromto}{ O{width=\linewidth} O{0.45\linewidth} O{0.45\linewidth} m m }{
     \begin{figure}[tbhp]
         \centering
-        \begin{minipage}[c]{0.45\linewidth}
+        \begin{minipage}[c]{#2}
             \centering
-            \includegraphics[width=\linewidth]{figures/out/#1.promiselang.svg.pdf}
+            \includegraphics[#1]{figures/out/#4.promiselang.svg.pdf}
         \end{minipage}
         \hfill
         $\rightarrow$
         \hfill
-        \begin{minipage}[c]{0.45\linewidth}
+        \begin{minipage}[c]{#3}
             \centering
-            \includegraphics[width=\linewidth]{figures/out/#1.smt2.svg.pdf}
+            \includegraphics[#1]{figures/out/#4.smt2.svg.pdf}
         \end{minipage}
-        \captionof{lstlisting}{#2}
-        \label{lst:#1}
+        \captionof{lstlisting}{#5}
+        \label{lst:#4}
     \end{figure}
 }
 

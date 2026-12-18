@@ -22,7 +22,7 @@ Seeing the verification points makes writing programs and reasoning about their 
 \Cref{lst:InlayHints} shows the \PromiseLang{} VS Code extension displaying verification points using LSP inlay hints.
 \Cref{fig:Workflow} shows the generalized workflow of using \PromiseLang{} with VS Code.
 
-\svglisting{InlayHints}{Verification points displayed as inlay hints by the \PromiseLang{} VS Code extension}{lst:InlayHints}
+\svglisting{InlayHints}{Verification points displayed as inlay hints.}
 
 \begin{figure}[tbhp]
     \centering
@@ -36,36 +36,98 @@ When encountering the promise subject, or a promise argument, it is replaced wit
 
 \section{The Running Example in \PromiseLang{}}
 
-\svglisting[width=\linewidth]{ExampleRunning.promiselang}{The corrected, \PromiseLang{} version of \cref{lst:JavaBug}}{lst:ExampleRunningPromiseLang}
+\svglisting[width=\linewidth]{ExampleRunning.promiselang}{The corrected, \PromiseLang{} version of \cref{lst:JavaBug}}
 
 \section{Research Questions}
 \label{sec:research-questions}
 
-% case study: 
+% TODO: kérdés értelmezése 
 
-\subsection{What kind of programs can be expressed in PromiseLang?}
+\subsection*{RQ1: What kind of programs can be expressed in PromiseLang?}
+\subsection*{RQ2: Does PromiseLang help with fixing logical errors in a program?}
+\subsection*{RQ3: Does PromiseLang scale for larger programs? (copy paste 1k lines)}
+
+\section{RQ1}
 % (can pl express problems people care about)
 % TODO: implement turing machine
 
 \Cref{lst:ExampleTuringMachine} shows an implementation of a Turing machine in \PromiseLang, thus making it Turing-complete.
 
-\svglisting{lst:ExampleTuringMachine}{A Turing machine implemented in \PromiseLang{}}{lst:ExampleTuringMachine}
+\svglisting[width=\textwidth,height=\textheight,keepaspectratio]{ExampleTuringMachine}{A Turing machine implemented in \PromiseLang{}.}
 
 While Turing-completeness implies \PromiseLang{} can technically do everything other programming languages can, . % TODO
 
-
-\subsection{Does PromiseLang help with fixing logical errors in a program?}
+\section{RQ2}
 % TODO: multi function program, show 
 
-\subsection{Does PromiseLang scale for larger programs? (copy paste 1k lines)}
-% TODO: time
 
+\section{RQ3}
+
+\begin{figure}[tbhp]
+    \centering
+
+\begin{tikzpicture}
+
+% First four plots
+\begin{groupplot}[
+    group style={
+        group size=2 by 2,
+        horizontal sep=1.5cm,
+        vertical sep=1.5cm,
+    },
+    grid=major,
+]
+
+\nextgroupplot[title={Plot 1}]
+\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/linesOfCode.dat};
+
+\nextgroupplot[title={Plot 2}]
+\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/cyclomatic.dat};
+
+\nextgroupplot[title={Plot 3}]
+\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/halsteadDifficulty.dat};
+
+\nextgroupplot[title={Plot 4}]
+\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/halsteadVolume.dat};
+
+\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/halsteadEffort.dat};
+
+\end{groupplot}
+
+% Fifth plot, centered
+% \begin{axis}[
+%     % at={(0,-5.5cm)},
+%     % anchor=north,
+%     % width=6cm,
+%     % height=4cm,
+%     title={Plot 5},
+%     % grid=major,
+%     enlargelimits=false, yLabel={Time [ms]}
+% ]
+% \addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/halsteadEffort.dat};
+
+% \end{axis}
+
+% \end{tikzpicture}
+
+    % \begin{tikzpicture}
+    % \begin{axis}[enlargelimits=false, yLabel={Time [ms]}]
+    %     \addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/perf_linesOfCode.dat};
+    % \end{axis}
+    % \end{tikzpicture}
+
+    \caption{Plot of lines of code vs check duration.}
+    \label{fig:Perf}
+\end{figure}
 
 \section{Limitations}
 \label{sec:limitations}
+
+% split between verifying promiselang and future work
 
 The verification of loops can be complicated since the number of iterations is generally unknown beforehand.
 A simple example demonstrating this is a loop running until the user stops it (interactively, not choosing the number of iterations in advance) with the loop's body incrementing a variable.
 In this example, a promise using the incremented variable's value is undecidable without additional restrictions, as the number of iterations is impossible to know in advance. 
 While promises on variables do act as invariants, they are not always enough themselves, as additional invariants may be needed.
 Techniques exist that allow for better verification of loops, but for simplicity's sake, PromiseLang does not support them.
+% Since this is a proof concept, supporting [everything] is not a key concern, as such ...

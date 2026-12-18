@@ -1,7 +1,7 @@
 \chapter{Verifying PromiseLang}
 \label{chp:verifying-promiselang}
 
-Because verifying arbitrary code requires solving complex logical statements, an SMT (Satisfiability Modulo Theories) solver is used as a backend.
+Because verifying arbitrary code requires solving complex logical statements, an SMT solver is used as a backend.
 As many SMT solvers exist, SMT-LIB is used for compatibility with multiple solvers.
 The reference implementation uses Z3~\cite{z3}, a popular SMT solver by Microsoft Research.
 
@@ -36,7 +36,6 @@ When calling a function, the function arguments' promises have to be satisfied f
 
 \item[Array indexing:]
 When indexing an array, the indexing expression has to be less than the array's size to stay in bounds.
-Automatically inserted.
 
 \item[Return from function:]
 The returned value has to satisfy the return type's promises.
@@ -45,7 +44,8 @@ The returned value has to satisfy the return type's promises.
 The initial value of the variable has to satisfy the variable type's promises.
 
 \item[Variable assignment:]
-The assigned value has to satisfy the variable type's promises.
+When the left hand side of the assignment is a reference to a variable, the following have to be taken into account.
+The assigned value has to satisfy the variable type's promises and other variables can also have promises that depend on the value of the assigned variable, these promises also have to be checked as well.
 Special care has to be taken when assigning to a struct-typed variable's member or an array's element.
 For struct members, if there are any members of the struct with promises referencing the member to be assigned, that promise has to be checked.
 For array members, if there is a promise on the array type referencing the elements of the array, that promise has to be checked.
@@ -58,16 +58,13 @@ When creating an array literal, all of its elements have to satisfy the element 
 
 \item[Type cast:]
 When casting a numeric expression to another numeric type, the expression has to be within the target type's range.
-Automatically inserted.
 
-\item[Divide or modulo expression:]
-When performing division or modulo operations, the right-hand side of the expression must not be zero.
-Automatically inserted.
+\item[Divide or remainder expression:]
+When performing division or remainder operations, the right-hand side of the expression must not be zero.
 
 \item[Addition, subtraction or multiplication expression:]
 Inserted when performing regular addition, subtraction, or multiplication operations (not wrapping or saturating versions of them) on integers.
 The output of the operation must not be outside the range of the integer type.
-Automatically inserted.
 
 \item[Assertion:]
 An assert statement requires the asserted expression to be true.
@@ -75,6 +72,7 @@ An assert statement requires the asserted expression to be true.
 \end{description}
 
 \section{Translating to SMT lib}
+\label{sec:translating-to-smtlib}
 
 The goal of translating to SMT-LIB is to translate the whole context of the target promise and to find out whether the promise can be satisfied or not.
 
@@ -93,6 +91,7 @@ Promise subject references, denoted by \texttt{\$}, can be encountered when tran
 When encountering the promise subject, it is replaced with the expression on which the promise was placed.
 
 \subsection{Types}
+\label{sec:translating-types}
 
 SMT-LIB has a simple type system that can mostly represent \PromiseLang{}'s types without needing workarounds.
 An exception is function types, as discussed in \cref{sec:future-work}.
@@ -105,8 +104,8 @@ There are most signed / unsigned arithmetic operations are defined on \texttt{Bi
 Fixed-size arrays can be converted to SMT-LIB arrays with the indexing type always set to a \texttt{BitVec} the same size as \texttt{usize}.
 Dynamically sized arrays have to store their size along with the array; therefore, a datatype is generated with a length and an array member.
 
-Promises attached to types can not be directly translated, as SMT-LIB does not support adding predicates on types
-\footnote{This is no longer true in SMT-LIB 3, which had yet to exist when \PromiseLang{} was designed. See \cref{sec:future-work} for more details.}.
+Promises attached to types can not be directly translated, as SMT-LIB does not support adding predicates on types.
+% \footnote{This is no longer true in SMT-LIB 3, which had yet to exist when \PromiseLang{} was designed. See \cref{sec:future-work} for more details.}.
 
 \Cref{lst:TranslationTypes} shows an example of a \PromiseLang{} variable declaration, where a struct type with an internal promise is translated.
 
@@ -117,14 +116,58 @@ Promises attached to types can not be directly translated, as SMT-LIB does not s
 
 For the most part, expressions get converted to SMT-LIB to the same expression represented in SMT-LIB.
 Because \PromiseLang{}'s integer types are all bounded, they get translated to SMT-LIB's arbitrarily sized \texttt{BitVec} types.
-SMT-LIB notably lacks saturating integer operations and always expects wrapping behaviour; therefore, custom saturating operations are implemented with \texttt{N+1}-bit arithmetic thanks to SMT-LIB's arbitrary-sized BitVec types.
+SMT-LIB notably lacks saturating integer operations and always expects wrapping behaviour; therefore, custom saturating operations are implemented with \texttt{N+1} bit arithmetic thanks to SMT-LIB's arbitrary-sized BitVec types.
 
 The solver assumes all functions are pure; however, effectful function calls' return values can not be related to their inputs.
 Therefore, each effectful function call in the translation calls a different declaration of the target function, to prevent the solver from deducing they can be equal.
-
 \Cref{lst:TranslationExpression} shows an expression in PromiseLang and its SMT-LIB translation.
 
 \svglistingtfromto{TranslationExpression}{An expression in \PromiseLang{} and its translation in SMT-LIB}
+
+% ?TODO: subsubsection :(
+
+\subsubsection{Special operators}
+
+As explained in \cref{sec:promiselang-spec-ops} \PromiseLang{} has wrapping and saturating versions of common mathematical operations.
+Wrapping is SMT-LIB's default behavior, therefore wrapping operators are translated the same way their regular versions do.
+Since SMT-LIB does not natively support saturating operations, they are generated using the template show in \cref{lst:TranslationSpecOp}.
+The following substitutions are done in the template.
+\definecolor{templ}{HTML}{F30600}
+\textcolor{templ}{\texttt{<OP>}} is \texttt{+}, \texttt{-}, or \texttt{*} depending on the operation.
+\textcolor{templ}{\texttt{<SGN>}} is \texttt{s} when the operation is signed and \texttt{u} when unsigned.
+\textcolor{templ}{\texttt{<BITS>}} is the bit size of the operand integer type and \textcolor{templ}{\texttt{<BITS-1>}} is one less.
+\textcolor{templ}{\texttt{<MIN>}} is the smallest value of the integer type which is 0 for unsigned types and $-2^{\textcolor{templ}{\texttt{<BITS>}} - 1}$ for signed types.
+\textcolor{templ}{\texttt{<MAX>}} is the larges value of the integer type which is $2^{\textcolor{templ}{\texttt{<BITS>}} - 1} - 1$.
+\textcolor{templ}{\texttt{<EXT>}} is \texttt{zero} for unsigned types and \texttt{sign} for signed types.
+\textcolor{templ}{\texttt{<EXTBITS>}} is \textcolor{templ}{\texttt{<BITS>}} for multiplication and 1 for addition and subtraction.
+
+\svglisting{TranslationSpecOp}{The template for generating saturating operations.}
+
+% ?TODO: newpage?
+\newpage
+
+\subsubsection{Cast Expressions}
+
+As casts require the casted expression to be in range of the target type, the translation of cast expressions is straightforward.
+Supported casts and their SMT-LIB equivalents are as follows.
+An example showing casts and their translations can be seen in \cref{lst:TranslationCasts}.
+
+\svglistingtfromto[height=5cm][0.3\linewidth][0.6\linewidth]{TranslationCasts}{Casts in \PromiseLang{} and their SMT-LIB translations.}
+
+\begin{minipage}{\linewidth}
+\begin{description}
+\item[Float to float:] \texttt{to\_fp} can be parameterized to produce either \texttt{f32} or \texttt{f64}.
+\item[Signed int to larger signed int:] \texttt{sign\_extend} preserves the sign while extending the integer.
+\item[Unsigned int to larger unsigned int:] \texttt{zero\_extend} extends only with zeros.
+\item[Int to smaller int:] \texttt{extract} discards bits outside the provided bit range.
+\item[Signed int to float:] \texttt{to\_fp} converts bitvectors to floats as signed.
+\item[Unsigned int to float:] \texttt{to\_fp\_unsigned} converts bitvectors to floats as unsigned.
+\item[Float to signed int:] \texttt{fp.to\_sbv} converts floats to signed integers.
+\item[Float to unsigned int:] \texttt{fp.to\_sbv} converts floats to unsigned integers.
+\item[Char to int:] \texttt{str.to\_code} converts characters to unbounded integers, then \texttt{int\_to\_bv} converts to bitvectors.
+\item[Unsigned int to char:] \texttt{bv2nat} converts to unbound integers, then \texttt{str.from\_code} converts to char.
+\end{description}
+\end{minipage}
 
 \subsection{Expression statement}
 
@@ -135,13 +178,16 @@ In conclusion, expression statements can not have an effect on the program state
 \subsection{Variable Declaration}
 \label{sec:translate-variable-declaration}
 
-% TODO
+As mentioned in \cref{sec:translating-to-smtlib} variables in the output are declared globally (outside the main function body assert), typed according to \cref{sec:translating-types}.
+Since variable declarations have mandatory initialization, the variable declaration gets translated to the variable getting assigned initial value.
+
+\svglistingtfromto{TranslationVariableDecl}{A variable declaration in \PromiseLang{} and its translation in SMT-LIB}
 
 \subsection{Assignment statement}
 \label{sec:translate-assignment-statement}
 
-In \PromiseLang{}, assignment (not initialization) causes an update of the value of a variable.
-However, as mentioned before, SMT-LIB only supports mathematical equality.
+In \PromiseLang{}, assignment causes an update of the value of a variable.
+However, as mentioned before, SMT-LIB only supports mathematical equality. % TODO: since doesn't support assignment, ...
 This means that unlike in \PromiseLang{}, subsequent assignments to a variable only lead to a contradiction.
 To avoid this, Static Single Assignment (SSA) is used.
 SSA requires that variables only get assigned to once, and subsequent assignments create new variables.
@@ -158,6 +204,7 @@ The translation of a block statement to SMT-LIB is the conjunction of said state
 
 An example can be seen in \cref{lst:TranslationBlockStatement}.
 
+% TODO: add an assignment
 \svglistingtfromto{TranslationBlockStatement}{A block statement in \PromiseLang{} and its translation in SMT-LIB}
 
 \subsection{If-else statement}
@@ -170,7 +217,7 @@ In the first case, the verification point is inside the if's body (true path); i
 Similarly, if the verification point is inside the else block (false path), the same rule can be applied but with the condition negated.
 
 In the second case, if the verification point is outside the if's body (therefore after the if statement), the execution of the program can take multiple paths, depending on the condition.
-There are two possible scenarios.
+There are two possible scenarios. % TODO: clearer
 
 In the third case, the verification point is after the if statement, and the if has no else block.
 We can translate the if as described in the first case.
@@ -237,6 +284,8 @@ An exception is when a variable is mutated in a loop.
 As described in \cref{sec:translate-loop}, such variables are redeclared before the loop body.
 Inside the loop body, but before their first mutation, the ``previous'' value of the variable can be considered itself (as in the version that was redeclared before the loop body).
 This does not cause an issue, as these redeclarations do not have any constraints on their values (outside of the promises attached to their types).
+
+\svglistingtfromto{TranslationPromiseOld}{Translation of \texttt{\$old}}
 
 \section{Displaying Counterexamples}
 

@@ -12,7 +12,13 @@ For example, used in a programming language, refinement types can constrain the 
 \section{Contract-Based Verification and Compositional Verification}
 \label{sec:bg-compositional-verif}
 
-% TODO
+In contract-based verification operations can provide contracts which have to be fulfilled when invoking them, likewise, they fulfill the contract on their return values.
+Verification consist of checking whether the contracts are actually fulfilled or not.
+Contract-based verification takes its in Hoare logic and could be considered a stricter version of the Design by Contract methodology.
+
+Compositional verification is a technique in formal verification where the target program is not verified in its entirety, instead it is separated into smaller fragments, which can be verified separately.
+When done correctly it reduces state-space explosion and therefore can improve performance (sometimes from uncomputable to computable).
+Usually the challage is choosing boundaries which keep the result unchanged.
 
 \section{SMT-LIB}
 \label{sec:bg-smtlib}
@@ -43,10 +49,12 @@ Floats also require specifying the rounding mode for most operations.
 The default rounding mode specified in the IEEE 754 standard is RNE (Round Nearest ties to Even), and almost all modern implementations use it.
 However, if needed, SMT-LIB can use the other, less common rounding modes as well.
 The \texttt{String} sort can represent Unicode strings and characters (when their length is one).
-Compound (product) types can be created with the \texttt{declare-datatype} command.
-For example, \cref{lst:DeclareDatatype} shows a datatype corresponding to a two-dimensional point.
 
-\svglisting{DeclareDatatype}{An example showing how a two-dimensional point could be represented as an SMT-LIB datatype}{lst:DeclareDatatype}
+Compound (product) types can be created with the \texttt{declare-datatype} command (datatypes are more algebraic datatypes, which are more generic, but not used in \PromiseLang{}).
+For example, \cref{lst:DeclareDatatype} shows a datatype representing to a two-dimensional point, containing the fields \texttt{x} and \texttt{y} which are floats.
+Constructors (\texttt{mk-point} in this example) can be used to create an instance of a datatype.
+
+\svglisting{DeclareDatatype}{The declaration of a datatype and its instantiation in SMT-LIB}
 
 The array sort can be used to emulate classical arrays.
 The array sort's index type and stored type can both be parameterized.
@@ -54,3 +62,5 @@ The following three axioms describe how arrays behave:
 \mbox{\texttt{(select a i)}} returns the value stored at position \texttt{i} of the array \texttt{a}.
 \mbox{\texttt{(store a i v)}} returns a new array identical to \texttt{a}, but at position \texttt{i} it contains the value \texttt{v}.
 Arrays are considered equal when, at all indexes, both arrays contain equal values.
+
+% TODO: ite, let, define-fun

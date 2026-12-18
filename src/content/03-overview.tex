@@ -8,7 +8,7 @@ At first glance, the function is correct, and very similar to the expected in ot
 However it contains a suble bug in the line computing the middle index.
 For large arrays \texttt{(low + high) / 2} can overflow, causing unexpected behaviours (exact behavior depends on the language used). 
 
-\svglisting{JavaBug}{An older binary search implementation in the Java standard library.}{lst:JavaBug}
+\svglisting{JavaBug}{An older binary search implementation in the Java standard library.}
 
 As explained by the function's author~\cite{jdkbug}, the implementation was inspired by a classic computer science book, which also contained said bug.
 The existance of such a bug and the fact that it remained undetected for 9 years demonstrates that even simple programs solving well understood problems can contain unexpected errors.
@@ -35,6 +35,11 @@ Other projects choose to undertake creating new languages that natively support 
 Such projects, for example, are Dafny~\cite{Dafny}, Why3~\cite{Why3}, and F*~\cite{fstar}, .
 Some of these languages have been succesfully used in production applications.
 
+\Cref{lst:Why3BinarySearch} shows a verified binary search implementation in Why3.
+
+% TODO: kell e? ha igen akkor evaluation
+\svglisting{Why3BinarySearch}{Binary search implemented in Why3}
+
 
 % why not an existing solution
 
@@ -42,8 +47,6 @@ Some of these languages have been succesfully used in production applications.
 
 
 % high level description of a language that helps with this
-
-% \svglisting{}{}{}
 
 % elképzelés: nyelv amiben szépen van integrálva a verifikáció,
 % motiváció,
