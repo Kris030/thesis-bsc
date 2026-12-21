@@ -41,12 +41,11 @@
 
 \selectthesislanguage
 
-\newcommand{\hidefiller}{0}
+\newcommand{\hidefiller}{1}
 
-% Titlepage -- choose one from below
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 \if\hidefiller0
-\include{include/titlepage}		   % Szakdolgozat/Diplomaterv címlap
+\include{include/titlepage}
 \cleartorightpage
 
 % Table of Contents
@@ -56,7 +55,7 @@
 
 % Declaration and Abstract
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-\include{include/declaration_en} % Hallgatói nyilatkozat
+\include{include/declaration_en}
 \cleartorightpage
 \include{content/00-abstract}
 \cleartorightpage
@@ -80,11 +79,10 @@
 
 % List of Figures, Tables
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-%\listoffigures\addcontentsline{toc}{chapter}{\listfigurename}
-%\listoftables\addcontentsline{toc}{chapter}{\listtablename}
 
 \if\hidefiller0
 \tocfile{List of Code Examples}{lol}
+% \listoffigures
 \fi
 
 % Bibliography
@@ -94,10 +92,7 @@
 
 % Appendix
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-\if\hidefiller0
 \include{content/09-appendices}
-\input{include/ai_declaration_en}
-\fi
 
 %\label{page:last}
 \end{document}

@@ -33,7 +33,9 @@ Kontribúcióként megvalósítottam a nyelv egy részhalmazának prototípusát
 %----------------------------------------------------------------------------
 % Abstract in English
 %----------------------------------------------------------------------------
-\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\label{chp:abstract}
 
 Modern safety-critical systems, such as train networks, power plants, and airplanes, require extensive validation and verification (V\&V) to provide evidence that critical safety requirements are satisfied.
 Such activities are inherently expensive, as they require meticulous analysis of complex systems.
@@ -52,7 +54,7 @@ It has demonstrated great success in reducing memory safety issues, while also g
 
 In this work, I present a new language called \PromiseLang{}, specifically designed with verification in mind, tailor-made for people without an extensive formal methods background.
 It introduces compile-time constructs as first-class citizens, which ensures the language feels consistent, while also being verifiable.
-As contribution, I have developed a prototype implementation of a subset of the language and evaluated the approach via a case study.
+As a contribution, I have developed a prototype implementation of a subset of the language and evaluated the approach via a case study.
 
 \vfill
 \cleartorightpage

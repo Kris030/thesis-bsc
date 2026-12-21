@@ -12,14 +12,15 @@ For example, used in a programming language, refinement types can constrain the 
 \section{Contract-Based Verification and Compositional Verification}
 \label{sec:bg-compositional-verif}
 
-In contract-based verification operations can provide contracts which have to be fulfilled when invoking them, likewise, they fulfill the contract on their return values.
-Verification consist of checking whether the contracts are actually fulfilled or not.
-Contract-based verification takes its in Hoare logic and could be considered a stricter version of the Design by Contract methodology.
+In contract-based verification, operations can provide contracts which have to be fulfilled when invoking them; likewise, they fulfill the contract on their return values.
+Verification consists of checking whether the contracts are actually fulfilled or not.
+Contract-based verification takes its inspiration from Hoare logic and could be considered a stricter version of the Design by Contract methodology.
 
 Compositional verification is a technique in formal verification where the target program is not verified in its entirety, instead it is separated into smaller fragments, which can be verified separately.
-When done correctly it reduces state-space explosion and therefore can improve performance (sometimes from uncomputable to computable).
-Usually the challage is choosing boundaries which keep the result unchanged.
+When done correctly, it reduces state-space explosion and therefore can improve performance (sometimes from uncomputable to computable).
+Usually the challenge is choosing boundaries which keep the result unchanged.
 
+\newpage
 \section{SMT-LIB}
 \label{sec:bg-smtlib}
 
@@ -30,7 +31,7 @@ The following description is about SMT-LIB 2.7, the most recent version as of th
 
 As it is mainly intended for machine generation and consumption, not for human usage, the language's syntax is based on S-expressions~\cite{mccarthy1960recursive}.
 The SMT-LIB source is made up of commands, the most important of which are \texttt{assert}, \texttt{declare-const}, \texttt{declare-datatype}, and \texttt{declare-fun}.
-A number of other commands are supported, which provide additional metadata to the solver, set parameters of the solver, among others.
+A number of other commands are supported, which provide additional metadata to the solver and, set parameters of the solver, among others.
 
 The assert command adds a formula to the solver's internal stack.
 The result the solver returns is \texttt{sat} (satisfiable) if all asserted formulas can be true at once.
@@ -41,7 +42,7 @@ Each operation is parenthesized, with the operation's name provided first and fo
 For example, the arithmetic expression $(x + 1) * 2$ is represented as \mbox{\texttt{(* (+ x 1) 2)}}.
 The sorts (types of values) defined by SMT-LIB that are relevant to verifying \PromiseLang{} are the following.
 \texttt{Bool}s are standard boolean values, with all relevant operations defined on them.
-\texttt{BitVec}s are numeric types defined by the number of bits they are stored on.
+\texttt{BitVec}s are numeric types defined by the number of bits they are stored in.
 \texttt{BitVec}s use a two's complement representation and do not differentiate signed and unsigned values; instead, operations have signed and unsigned counterparts.
 \texttt{(\_ BitVec n)} is the sort of bitvectors whose length is \texttt{n}.
 IEEE floating-point numbers~\cite{ieee754} can be represented by \texttt{Float32} and \texttt{Float64}.
@@ -50,11 +51,11 @@ The default rounding mode specified in the IEEE 754 standard is RNE (Round Neare
 However, if needed, SMT-LIB can use the other, less common rounding modes as well.
 The \texttt{String} sort can represent Unicode strings and characters (when their length is one).
 
-Compound (product) types can be created with the \texttt{declare-datatype} command (datatypes are more algebraic datatypes, which are more generic, but not used in \PromiseLang{}).
-For example, \cref{lst:DeclareDatatype} shows a datatype representing to a two-dimensional point, containing the fields \texttt{x} and \texttt{y} which are floats.
-Constructors (\texttt{mk-point} in this example) can be used to create an instance of a datatype.
+\svglisting{DeclareDatatype}{The declaration of a datatype and its instantiation in SMT-LIB.}
 
-\svglisting{DeclareDatatype}{The declaration of a datatype and its instantiation in SMT-LIB}
+Compound (product) types can be created with the \texttt{declare-datatype} command (datatypes are more algebraic datatypes, which are more generic, but not used in \PromiseLang{}).
+For example, \cref{lst:DeclareDatatype} shows a datatype representing a two-dimensional point, containing the fields \texttt{x} and \texttt{y}, which are floats.
+Constructors (\texttt{mk-point} in this example) can be used to create an instance of a datatype.
 
 The array sort can be used to emulate classical arrays.
 The array sort's index type and stored type can both be parameterized.
@@ -63,4 +64,8 @@ The following three axioms describe how arrays behave:
 \mbox{\texttt{(store a i v)}} returns a new array identical to \texttt{a}, but at position \texttt{i} it contains the value \texttt{v}.
 Arrays are considered equal when, at all indexes, both arrays contain equal values.
 
-% TODO: ite, let, define-fun
+The \texttt{define-fun} command allows for the creation of functions, defined by the number and sort of their arguments, return values' sorts and the expressions that produce their output.
+
+Some convenience features include the following.
+The \texttt{ite} (if-then-else) function returns either its second argument or its third argument depending on whether the first argument is true or false.
+The \texttt{let} construct binds a value(s) to a name(s) in its scope to make it more convenient if an expression has to be used multiple times.

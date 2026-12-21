@@ -109,7 +109,7 @@ Promises attached to types can not be directly translated, as SMT-LIB does not s
 
 \Cref{lst:TranslationTypes} shows an example of a \PromiseLang{} variable declaration, where a struct type with an internal promise is translated.
 
-\svglistingtfromto{TranslationTypes}{A struct type in \PromiseLang{} and its translation in SMT-LIB}
+\svglistingtfromto{TranslationTypes}{A struct type in \PromiseLang{} and its translation in SMT-LIB.}
 
 \subsection{Expressions}
 \label{sec:translate-expression}
@@ -122,7 +122,7 @@ The solver assumes all functions are pure; however, effectful function calls' re
 Therefore, each effectful function call in the translation calls a different declaration of the target function, to prevent the solver from deducing they can be equal.
 \Cref{lst:TranslationExpression} shows an expression in PromiseLang and its SMT-LIB translation.
 
-\svglistingtfromto{TranslationExpression}{An expression in \PromiseLang{} and its translation in SMT-LIB}
+\svglistingtfromto{TranslationExpression}{An expression in \PromiseLang{} and its translation in SMT-LIB.}
 
 % ?TODO: subsubsection :(
 
@@ -175,38 +175,39 @@ The lack of pointers, references, and assignment expressions prevents expression
 Although effectful function calls create side effects outside the program, the effect can only be observed when assigning the return value to the state in the program, or branching on it.
 In conclusion, expression statements can not have an effect on the program state and can therefore be omitted during translation.
 
-\subsection{Variable Declaration}
-\label{sec:translate-variable-declaration}
-
-As mentioned in \cref{sec:translating-to-smtlib} variables in the output are declared globally (outside the main function body assert), typed according to \cref{sec:translating-types}.
-Since variable declarations have mandatory initialization, the variable declaration gets translated to the variable getting assigned initial value.
-
-\svglistingtfromto{TranslationVariableDecl}{A variable declaration in \PromiseLang{} and its translation in SMT-LIB}
-
-\subsection{Assignment statement}
-\label{sec:translate-assignment-statement}
-
-In \PromiseLang{}, assignment causes an update of the value of a variable.
-However, as mentioned before, SMT-LIB only supports mathematical equality. % TODO: since doesn't support assignment, ...
-This means that unlike in \PromiseLang{}, subsequent assignments to a variable only lead to a contradiction.
-To avoid this, Static Single Assignment (SSA) is used.
-SSA requires that variables only get assigned to once, and subsequent assignments create new variables.
-This is taken into account when translating to SMT-LIB.
-Each assignment creates a new version of the variable.
-
-\svglistingtfromto{TranslationAssignmentStatement}{An assignment statement in \PromiseLang{} and its translation in SMT-LIB}
-
 \subsection{Block statement}
 \label{sec:translate-block-statement}
 
 In \PromiseLang{}, a block statement is an ordered sequence of statements.
 The translation of a block statement to SMT-LIB is the conjunction of said statements.
 
-An example can be seen in \cref{lst:TranslationBlockStatement}.
+An example of a function body's block statement's translation can be seen in \cref{lst:TranslationBlockStatement}.
+The statements inside are all \texttt{and}ed together inside an \texttt{assert} command.
 
-% TODO: add an assignment
-\svglistingtfromto{TranslationBlockStatement}{A block statement in \PromiseLang{} and its translation in SMT-LIB}
+\svglistingtfromto{TranslationBlockStatement}{A block statement in \PromiseLang{} and its translation in SMT-LIB.}
 
+\subsection{Variable Declaration}
+\label{sec:translate-variable-declaration}
+
+As mentioned in \cref{sec:translating-to-smtlib} variables in the output are declared globally (outside the main function body assert), typed according to \cref{sec:translating-types}.
+Since variable declarations have mandatory initialization, the variable declaration gets translated to the variable getting assigned initial value.
+
+\svglistingtfromto{TranslationVariableDecl}{A variable declaration in \PromiseLang{} and its translation in SMT-LIB.}
+
+\subsection{Assignment statement}
+\label{sec:translate-assignment-statement}
+
+In \PromiseLang{}, assignment causes an update of the value of a variable.
+However, as mentioned before, SMT-LIB does not support updating the value of variables.
+This means that unlike in \PromiseLang{}, subsequent assignments to a variable lead to a contradiction.
+To avoid this, Static Single Assignment (SSA) is used.
+SSA requires that variables only get assigned to once, and subsequent assignments create new variables.
+This is taken into account when translating to SMT-LIB.
+Each assignment creates a new version of the variable.
+
+\svglistingtfromto{TranslationAssignmentStatement}{An assignment statement in \PromiseLang{} and its translation in SMT-LIB.}
+
+\newpage
 \subsection{If-else statement}
 \label{sec:translate-if-statement}
 
@@ -233,7 +234,7 @@ Variable assignments have to be taken into account in this case as well.
 Similarly to the third case, they have to be ``joined''.
 The new variable can now be assigned to either the latest new variable version in each branch, or the version before the if statement, if one of the branches does not contain an assignment for that variable.
 
-\svglistingtfromto{TranslationIfStatement}{An if statement in \PromiseLang{} and its translation in SMT-LIB}
+\svglistingtfromto{TranslationIfStatement}{An if statement in \PromiseLang{} and its translation in SMT-LIB.}
 
 \subsection{Loop}
 \label{sec:translate-loop}
@@ -246,7 +247,7 @@ When verification points are in a block statement that contains a loop (before t
 Variables used in the loop are redeclared after the loop.
 As such, the loop's body has no effect and does not need to be translated at all.
 
-\Cref{lst:TranslationLoop} shows a verification point in a loop body translated.
+A showcase of loop translation can be seen in the next section (\Cref{lst:TranslationLoop}) as it is very similar to regular loops.
 
 \subsection{While Loop}
 
@@ -256,6 +257,14 @@ The inside of the loop is then treated as a regular loop.
 
 If a while loop does not contain a break statement, it can be guaranteed that its condition is false after the loop has exited.
 This can be used as a ``guard'' as discussed in the next section.
+
+\Cref{lst:TranslationLoop} shows a translation for a verification point in a while loop body.
+The verification point is on the assert statement's expression.
+The \texttt{i} variable has three SSA versions: the original, the one created because it is updated in the loop, and one for the update itself.
+\texttt{i\$1} has no connection to \texttt{i\$0} but is known to be less than 10 because of the loop's condition.
+\texttt{i\$2}'s value can be traced to \texttt{i\$1} like it could be outside a loop.
+
+\svglistingtfromto{TranslationLoop}{A verification point in a loop body and its translation in SMT-LIB.}
 
 \subsection{Return, break, continue statements}
 
@@ -268,7 +277,7 @@ The rest of the block statement containing the if can then be conjoined with the
 This is particularly useful when using ``guards'', as seen in \cref{lst:TranslationIfFlow}.
 Guards are if statements that return if a condition does not hold, making the code readable by removing nesting.
 
-\svglistingtfromto{TranslationIfFlow}{A guard if statement in \PromiseLang{} and its translation in SMT-LIB}
+\svglistingtfromto{TranslationIfFlow}{A guard if statement in \PromiseLang{} and its translation in SMT-LIB.}
 
 Inside loops, break and continue have a similar effect, and can be used to create guards.
 
@@ -284,8 +293,9 @@ An exception is when a variable is mutated in a loop.
 As described in \cref{sec:translate-loop}, such variables are redeclared before the loop body.
 Inside the loop body, but before their first mutation, the ``previous'' value of the variable can be considered itself (as in the version that was redeclared before the loop body).
 This does not cause an issue, as these redeclarations do not have any constraints on their values (outside of the promises attached to their types).
+\Cref{lst:TranslationPromiseOld} shows that a variable's later version is constrained to be less then its previous version.
 
-\svglistingtfromto{TranslationPromiseOld}{Translation of \texttt{\$old}}
+\svglistingtfromto[height=3cm][0.4\linewidth][0.55\linewidth]{TranslationPromiseOld}{Translation of \texttt{\$old}.}
 
 \section{Displaying Counterexamples}
 

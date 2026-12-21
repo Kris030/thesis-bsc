@@ -1,10 +1,9 @@
 \chapter{\bevezetes}
 \label{chp:introduction}
 
-% TODO:
-% első bekezdés -> 4/5
+% TODO: első bekezdés -> 4/5
 
-Formal verification techniques have proven valueable in engineering critical software systems.
+Formal verification techniques have proven valuable in engineering critical software systems.
 However, the use of formal verification methods in everyday software engineering has largely lagged behind their use in critical systems, despite their usefulness in the latter. 
 This can be attributed to a multitude of reasons~\cite{survey26}~\cite{bhvspecsurv}:
 the small number of developers with the knowledge of how to use these techniques, due to their difficulty,
@@ -12,9 +11,9 @@ lack of integration with development environments, making everyday usage cumbers
 insufficient automation of verification,
 poor performance of tooling,
 and the difficulty of using high-granularity, complex language features~\cite{langchallanges25}.
-Even for modern, well integrated tools like Dafny~\cite{Dafny}, there is difficulty with adoption for large real-world projects~\cite{impact25}.
+Even for modern, well-integrated tools like Dafny~\cite{Dafny}, there is difficulty with adoption for large real-world projects~\cite{impact25}.
 
-Despite these challanges, it can be concluded that the creation of a workflow where these challenges are addressed is worth pursuing.
+Despite these challenges, it can be concluded that a solution where these challenges are addressed is worth pursuing.
 Formal verification should be easier to apply, lowering the barrier to entry.
 Better integration into the process of development should be a priority.
 Performance should be a key consideration.
@@ -25,8 +24,8 @@ My main contributions are the following.
 % \item I propose a workflow for using imperative languages with formal verification.
 \item I designed a language natively supporting verification called \PromiseLang{}.
 \item I implemented a prototype tool for the language.
-\item I evaluateted \PromiseLang{} and its applicability.
-\item Finally, I drew my conclusions about the approach and highlight where future work could be focused.
+\item I evaluated the language and its applicability.
+\item Finally, I drew my conclusions about the approach and highlighted where future work could be focused.
 \end{itemize}
 
 The rest of this work is structured as follows.
@@ -34,5 +33,5 @@ The rest of this work is structured as follows.
 \Cref{chp:overview} gives a real example motivating the usage of \PromiseLang{}.
 \Cref{chp:promiselang} defines the \PromiseLang{} language.
 \Cref{chp:verifying-promiselang} defines its verification process.
-\Cref{chp:evaluation} details the reference implementation, poses, and answers questions about \PromiseLang{}' usability.
+\Cref{chp:evaluation} details the reference implementation, poses, and answers questions about \PromiseLang{}'s usability.
 \Cref{chp:conclusion} summarizes the work and discusses avenues for future improvements.

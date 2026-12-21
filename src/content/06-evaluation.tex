@@ -3,15 +3,18 @@
 
 \section{Reference Implementation}
 
-The source code for the reference implementation for \PromiseLang{} is available online~\cite{GitSch}.
-\PromiseLang{}'s source code is written in TypeScript, a superset of JavaScript with type checking.
-TypeScript was chosen as it is well known in the software industry; it is less error-prone than JavaScript, but can be executed in web browsers and on most platforms via NodeJS.
+To test \PromiseLang{} a reference implementation has been made for checking \PromiseLang{} programs.
 
-Z3 was chosen for the SMT solving backend.
-Z3 is a popular open-source solver with theorem proving capabilities.
-Z3 was chosen because it is easy to use and has a WASM (WebAssembly) build, which can be used with its TypeScript bindings.
+The source code for the implementation for \PromiseLang{} is available online~\cite{GitSch}.
+The source code is written in TypeScript, a superset of JavaScript with type checking.
+TypeScript was chosen as it is widely used in the software industry; it is less error-prone than JavaScript, while still able to be executed in web browsers and on most platforms via NodeJS.
 
-The implementation uses Langium~\cite{langium}, an open-source library that helps create languages.
+Z3 was chosen as the SMT solving backend.
+Z3 is a popular open-source SMT solver with theorem proving capabilities.
+Z3 was chosen because it supports SMT-LIB, is easy to use, and has a WebAssembly build, which can be used with its TypeScript bindings.
+The WebAssembly build is useful, as it allows Z3 to run alongside JavaScript (in NodeJS and even browsers), even though it is written in C++, a native language.
+
+The implementation uses Langium~\cite{langium}, an open-source library described as language workbench, that helps with the creation of programming languages.
 Langium was chosen because it defines a format in which the language's grammar can easily be expressed, and then provides facilities to parse and validate that language.
 Langium also implements the Language Server Protocol (LSP), which can power code completion, go-to-definition, and other useful features for code editors implementing it.
 With Langium's LSP implementation, an extension was created for VS Code for \PromiseLang{}, with the aforementioned features.
@@ -19,15 +22,17 @@ With Langium's LSP implementation, an extension was created for VS Code for \Pro
 LSP also provides the ability to display inlay hints.
 Using inlay hints, the \PromiseLang{} VS Code extension can show verification points and the types of variables that do not have one explicitly defined.
 Seeing the verification points makes writing programs and reasoning about their correctness easier for the user.
-\Cref{lst:InlayHints} shows the \PromiseLang{} VS Code extension displaying verification points using LSP inlay hints.
+\Cref{lst:InlayHints} shows the \PromiseLang{} VS Code extension displaying verification points (in gray) using LSP inlay hints.
 \Cref{fig:Workflow} shows the generalized workflow of using \PromiseLang{} with VS Code.
+
+A command-line program was also created to allow for the checking of programs without the need for a code editor program.
 
 \svglisting{InlayHints}{Verification points displayed as inlay hints.}
 
 \begin{figure}[tbhp]
     \centering
     \includegraphics[width=\textwidth]{figures/out/Workflow.excalidraw.svg.pdf}
-    \caption{The workflow of \PromiseLang{} using the VS Code extension}
+    \caption{The \PromiseLang{} workflow using the VS Code extension.}
     \label{fig:Workflow}
 \end{figure}
 
@@ -36,89 +41,160 @@ When encountering the promise subject, or a promise argument, it is replaced wit
 
 \section{The Running Example in \PromiseLang{}}
 
-\svglisting[width=\linewidth]{ExampleRunning.promiselang}{The corrected, \PromiseLang{} version of \cref{lst:JavaBug}}
+The binary search example from \cref{chp:overview} is implemented again in \PromiseLang{} to show how the motivating bug can be addressed using the language's native verification features.
+The array and function arguments have promises expressing bounds and invariants, while the result type describes the relationship between the returned index, search success, and the array.
+The implementation also uses \texttt{low + (high - low) / 2} for the midpoint, so the potentially overflowing \texttt{low + high} calculation from the original Java program is avoided.
 
+This example demonstrates how source-level promises can make ordinary implementation assumptions explicit.
+It also shows how the \PromiseLang{} implementation can translate these assumptions into checks while preserving a familiar imperative structure.
+The full program is shown in \Cref{lst:ExampleRunning.promiselang}.
+
+\svglisting[width=\linewidth]{ExampleRunning.promiselang}{The corrected, \PromiseLang{} version of \cref{lst:JavaBug}.}
+
+\newpage
 \section{Research Questions}
 \label{sec:research-questions}
 
-% TODO: kérdés értelmezése 
+These questions evaluate three separate aspects of the language.
+RQ1 asks about expressiveness: whether \PromiseLang{} can describe a sufficiently broad class of algorithms and real programming problems.
+RQ2 asks about usability in the presence of defects: whether verification reports can reveal the mismatch between a program and the behavior intended by the programmer.
+RQ3 asks about practical scalability: does validation remains responsive when programs become larger or more complex?
+The following sections answer these questions through a Turing machine example, a focused logical-error example, and synthetic benchmarks.
 
 \subsection*{RQ1: What kind of programs can be expressed in PromiseLang?}
 \subsection*{RQ2: Does PromiseLang help with fixing logical errors in a program?}
-\subsection*{RQ3: Does PromiseLang scale for larger programs? (copy paste 1k lines)}
+\subsection*{RQ3: Does PromiseLang scale for larger programs?}
 
+\newpage
 \section{RQ1}
-% (can pl express problems people care about)
-% TODO: implement turing machine
+\label{sec:rq1}
 
-\Cref{lst:ExampleTuringMachine} shows an implementation of a Turing machine in \PromiseLang, thus making it Turing-complete.
+When reasoning about programming languages, a common property of interest is whether the language is Turing-complete or not.
+Turing-completeness implies that the language can express any algorithm, which is important for general-purpose languages.
 
-\svglisting[width=\textwidth,height=\textheight,keepaspectratio]{ExampleTuringMachine}{A Turing machine implemented in \PromiseLang{}.}
+To prove the Turing completeness of \PromiseLang{}, a Turing machine~\cite{turingm} is implemented as shown in \Cref{lst:ExampleTuringMachine}.
 
-While Turing-completeness implies \PromiseLang{} can technically do everything other programming languages can, . % TODO
+While Turing-completeness means \PromiseLang{} can technically do everything other programming languages can, it implies nothing about the difficulty of doing so.
+Nevertheless, since \PromiseLang{} is similar to C and other imperative languages, many programs can be translated to \PromiseLang{} without major difficulties.
+
+Expressiveness in \PromiseLang{} is therefore relevant at two levels.
+At the theoretical level, the Turing machine result shows that the language is not limited to a small collection of verifiable examples.
+At the practical level, the available primitive types, structs, arrays, functions, and control-flow statements make it possible to express ordinary application logic and attach promises to the values and operations that require invariants or bounds.
+This result does not imply that every program is easy to verify; unsupported features and insufficient loop invariants can make an otherwise expressible program difficult or impossible for the current implementation to prove.
+Thus, RQ1 is answered positively, with the restriction that general expressiveness and automatic verifiability are distinct properties.
 
 \section{RQ2}
-% TODO: multi function program, show 
+\label{sec:rq2}
 
+\Cref{lst:RQ2Bug} shows a program handling user accounts.
+The \texttt{announce} function can only be used by users with the appropriate permissions.
+The \texttt{main} function tries to announce a message, but the permission check is incorrect.
+Active and admin status is checked but suspended status is not.
+When checking the program, the implementation produces an error message as shown in \Cref{lst:RQ2BugError} (displayed by the VS Code extension).
 
+\svglisting{RQ2Bug}{A \PromiseLang{} program with a logical error.}
+
+\begin{figure}[tbhp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/RQ2BugError}
+    \captionof{lstlisting}{The error message produced by the \PromiseLang{} implementation when checking the program in \cref{lst:RQ2Bug}.}
+    \label{lst:RQ2BugError}
+\end{figure}
+
+This example evaluates whether promises are useful beyond preventing low-level mistakes such as division by zero or array out-of-bounds access.
+Here, the suspended-user requirement is part of the application's specification, but is omitted from the implementation.
+The generated diagnostic identifies the verification point at which the promise is violated and exposes the relevant values, allowing the user to compare the permission logic with the required condition.
+The example therefore answers RQ2 positively: an incorrect logical condition can be detected and traced to the statement or promise that exposed the mismatch.
+It does not demonstrate that every defect is easy to locate, since this result depends on the user defining a sufficiently precise promise and on the implementation finding a valid counterexample.
+
+\newpage
 \section{RQ3}
+\label{sec:rq3}
+
+As discussed previously, for end users, the performance of formal verification tools is important.
+For everyday usage, the tool needs to respond in an amount of time that does not hold back the user when writing code.
+As a rule of thumb, below 200ms would be the best, which is approximately the average reaction time of humans.
+
+For RQ3, an implementation is considered practical if validation time remains predictable enough for interactive use and does not grow without bound for an ordinary increase in program size or complexity.
+The benchmarks do not attempt to prove an asymptotic bound, because SMT solving is inherently sensitive to solver decisions and formula structure.
+Instead, they test whether common program metrics provide a useful indication of validation cost in the reference implementation.
+
+Because of the complex behavior of the SMT solver backend, the real-world performance of the implementation is unpredictable and can not be directly correlated to the input.
+Furthermore, the input program's complexity is also difficult to determine in general.
+There are many possible metrics which can describe a the program's complexity, each describing a different aspect.
+
+To assess the performance of the implementation, \PromiseLang{} programs were randomly generated and then validated by the tool.
+\Cref{fig:perf} shows the results of the benchmarks.
 
 \begin{figure}[tbhp]
     \centering
 
-\begin{tikzpicture}
+    \begin{tikzpicture}
+    \begin{groupplot}[
+        use units,
+        width=0.5\textwidth,
+        group style={
+            group size=2 by 2,
+            horizontal sep=1cm,
+            vertical sep=2cm,
+            ylabels at=edge left,
+        },
+        grid=major,
+        ylabel=Validation time,
+        y unit=ms,
+        set layers
+    ]
 
-% First four plots
-\begin{groupplot}[
-    group style={
-        group size=2 by 2,
-        horizontal sep=1.5cm,
-        vertical sep=1.5cm,
-    },
-    grid=major,
-]
+    % TODO: 500!!
+    \nextgroupplot[xlabel={Lines of code}, legend to name=perf]
+    \addplot+[only marks, scatter, mark size=2.5pt, forget plot] table[x=t,y=metric,meta=color]{perf/linesOfCode.dat};
+    \addplot[mark=none, on layer=axis foreground] table [y={create col/linear regression={y=metric}}]{perf/linesOfCode.dat};
+    \addlegendentry{Linear fit}
 
-\nextgroupplot[title={Plot 1}]
-\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/linesOfCode.dat};
+    \nextgroupplot[xlabel={Cyclomatic complexity}]
+    \addplot+[only marks, scatter, mark size=2.5pt, forget plot] table[x=t,y=metric,meta=color]{perf/cyclomatic.dat};
+    \addplot[mark=none, on layer=axis foreground] table [y={create col/linear regression={y=metric}}]{perf/cyclomatic.dat};
 
-\nextgroupplot[title={Plot 2}]
-\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/cyclomatic.dat};
+    \nextgroupplot[xlabel={Halstead difficulty}]
+    \addplot+[only marks, scatter, mark size=2.5pt, forget plot] table[x=t,y=metric,meta=color]{perf/halsteadDifficulty.dat};
+    \addplot[mark=none, on layer=axis foreground] table [y={create col/linear regression={y=metric}}]{perf/halsteadDifficulty.dat};
 
-\nextgroupplot[title={Plot 3}]
-\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/halsteadDifficulty.dat};
+    \nextgroupplot[xlabel={Halstead volume}]
+    \addplot+[only marks, scatter, mark size=2.5pt, forget plot] table[x=t,y=metric,meta=color]{perf/halsteadVolume.dat};
+    \addplot[mark=none, on layer=axis foreground] table [y={create col/linear regression={y=metric}}]{perf/halsteadVolume.dat};
 
-\nextgroupplot[title={Plot 4}]
-\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/halsteadVolume.dat};
+    \path coordinate[midway] (group center);
+    \node[right=1em,inner sep=0pt] at(group center -| current bounding box.south) {\pgfplotslegendfromname{perf}};
 
-\addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/halsteadEffort.dat};
+    \end{groupplot}
+    \end{tikzpicture}
 
-\end{groupplot}
-
-% Fifth plot, centered
-% \begin{axis}[
-%     % at={(0,-5.5cm)},
-%     % anchor=north,
-%     % width=6cm,
-%     % height=4cm,
-%     title={Plot 5},
-%     % grid=major,
-%     enlargelimits=false, yLabel={Time [ms]}
-% ]
-% \addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/halsteadEffort.dat};
-
-% \end{axis}
-
-% \end{tikzpicture}
-
-    % \begin{tikzpicture}
-    % \begin{axis}[enlargelimits=false, yLabel={Time [ms]}]
-    %     \addplot+[only marks, scatter, mark size=2.9pt] table[x=t,y=metric,meta=color]{perf/perf_linesOfCode.dat};
-    % \end{axis}
-    % \end{tikzpicture}
-
-    \caption{Plot of lines of code vs check duration.}
-    \label{fig:Perf}
+    \caption{Benchmarks of the \PromiseLang{} reference implementation.}
+    \label{fig:perf}
 \end{figure}
+
+\newpage
+
+The plots show the time it took to validate the generated programs in relation to the following metrics.
+Lines of code (calculated as the number of statements) is a simple measure but is commonly used by programmers when talking about larger programs.
+Cyclomatic complexity~\cite{cyomplex} is equal to the number of linearly independent paths in the program, focusing on the control flow complexity.
+The Halstead complexity measures~\cite{halstead} focus on the distinct operations and operands in the program.
+The Halstead difficulty measure tries to capture the difficulty of writing or understanding the program.
+The Halstead volume measure relates to the size of the program.
+
+The random programs were generated with the following parameters:
+25  warmup rounds,
+500 measured rounds,
+max 10  function parameters,
+max 15  control flow depth,
+max 100 statements per block, and
+max 4   expression depth.
+
+The system running the benchmarks had the following specifications:
+CPU: \texttt{AMD Ryzen 5 5500U (12) @ 4.06 GHz},
+memory: \texttt{12 GiB DDR4 @ 3200 MHz},
+operating system: \texttt{Arch Linux x86\_64}, and
+kernel: \texttt{Linux 7.3.9-arch1-1}.
 
 \section{Limitations}
 \label{sec:limitations}
@@ -130,4 +206,3 @@ A simple example demonstrating this is a loop running until the user stops it (i
 In this example, a promise using the incremented variable's value is undecidable without additional restrictions, as the number of iterations is impossible to know in advance. 
 While promises on variables do act as invariants, they are not always enough themselves, as additional invariants may be needed.
 Techniques exist that allow for better verification of loops, but for simplicity's sake, PromiseLang does not support them.
-% Since this is a proof concept, supporting [everything] is not a key concern, as such ...
