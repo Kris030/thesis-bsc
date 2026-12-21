@@ -4,60 +4,60 @@
 \section{Motivation}
 
 \Cref{lst:JavaBug} shows an older implementation of binary search in the Java standard library.
-At first glance, the function is correct, and very similar to the expected in other languages and even concrete implementations in standard libraries.
-However it contains a suble bug in the line computing the middle index.
-For large arrays \texttt{(low + high) / 2} can overflow, causing unexpected behaviours (exact behavior depends on the language used). 
+At first glance, the function is correct and very similar to what is expected in other languages and even concrete implementations in standard libraries.
+However, it contains a subtle bug in the line computing the middle index.
+For large arrays, \texttt{(low + high) / 2} can overflow, causing unexpected behaviours (exact behavior depends on the language used). 
 
 \svglisting{JavaBug}{An older binary search implementation in the Java standard library.}
 
 As explained by the function's author~\cite{jdkbug}, the implementation was inspired by a classic computer science book, which also contained said bug.
-The existence of such a bug and the fact that it remained undetected for 9 years demonstrates that even simple programs solving well understood problems can contain unexpected errors.
+The existence of such a bug and the fact that it remained undetected for 9 years demonstrate that even simple programs solving well-understood problems can contain unexpected errors.
 
-Finding bugs as quickly as possible is a major challange in software engineering and has been researched extensively with many available approaches.
+Finding bugs as quickly as possible is a major challenge in software engineering and has been researched extensively with many available approaches.
 Early detection of bugs is desirable as it minimizes the damage the bug can do and the potential effort wasted on finding and fixing the issue.
-One of the earliest possible moments where a bug can be found is while programming.
+One of the earliest possible moments when a bug can be found is while programming.
 Fortunately, many tools exist that can help locate bugs during development.
 
 \section{Related Work}
 
-There have long been efforts for formally verifying parts of large existing projects.
-As these projects are usually written in established languages (most frequently popular imperative languages) that do not support verification, many annotation based tools have been created.
-Since the target language provides no syntax for inserting specifications and constraints, annotation require them to be written into comments or other metadata the target language supports.
-Java~Pathfinder~\cite{pathfinder} is an example of an annotation based tool, that can find deadlocks, data races, and unhandled exceptions in Java programs.
-Other well-known examples are JML~\cite{JML}, and Frama-C~\cite{framac}.
-Although annotation based tools can perform well in finding bugs in the code, since their target language does not support verification they have some inherent limitations.
-Being an extarnal tool also makes the verification process less coupled to development, therefore worsening the user experience.
+There have long been efforts to formally verify parts of large existing projects.
+As these projects are usually written in established languages (most frequently popular imperative languages) that do not support verification, many annotation-based tools have been created.
+Since the target language provides no syntax for inserting specifications and constraints, annotation requires them to be written into comments or other metadata the target language supports.
+Java~Pathfinder~\cite{pathfinder} is an example of an annotation-based tool that can find deadlocks, data races, and unhandled exceptions in Java programs.
+Other well-known examples are JML~\cite{JML} and Frama-C~\cite{framac}.
+Although annotation-based tools can perform well in finding bugs in the code, since their target language does not support verification, they have some inherent limitations.
+Being an external tool also makes the verification process less coupled to development, therefore worsening the user experience.
 
 Some projects seek to extend the target language.
 LiquidHaskell~\cite{liquidhaskell} is built on top of the Haskell language, and SPARK~\cite{sparkada} extends the Ada language.
 
 Other projects choose to undertake creating new languages that natively support verification.
 Such projects, for example, are Dafny~\cite{Dafny}, Why3~\cite{Why3}, and F*~\cite{fstar}.
-Some of these languages have been succesfully used in production applications.
+Some of these languages have been successfully used in production applications.
 \Cref{lst:Why3BinarySearch} shows a verified binary search implementation in Why3.
 
-However even though there are existing solutions, formal verification still has not reached mainstream adoption in software engineering.
+However, even though there are existing solutions, formal verification still has not reached mainstream adoption in software engineering.
 As mentioned in \cref{chp:introduction}.
-Since the native support of verification is considered important for a good user experience~\cite{survey26}~\cite{bhvspecsurv}~\cite{langchallanges25}~\cite{impact25}, that is the approach this work takes.
+Since the native support of verification is considered important for a good user experience~\cite{survey26}~\cite{bhvspecsurv}~\cite{langchallenges25}~\cite{impact25}, that is the approach this work takes.
 
 \newpage
 \section{\PromiseLang{}}
 
-\PromiseLang{} aims to support formal verification without introducing too much unfamiliar concepts to the programmer and to stay intuitive.
+\PromiseLang{} aims to support formal verification without introducing too many unfamiliar concepts to the programmer and to stay intuitive.
 When thinking about problems, it can be useful to consider the restrictions of a value being ``attached'' to the value itself.
-When using statically typed progamming languages, the type of a value can already be considered a restriction.
+When using statically typed programming languages, the type of a value can already be considered a restriction.
 Further restrictions could then be attached to types.
-For example, when indexing an array an integer has to be used which's value is further restricted to be greater than 0 and lesser than the array's length.
-As such, refinement types (briefly explained \cref{sec:bg-refinement-ty}) could be used to represent such restrictions.
+For example, when indexing an array, an integer has to be used whose value is further restricted to be greater than 0 and less than the array's length.
+As such, refinement types (briefly explained in \cref{sec:bg-refinement-ty}) could be used to represent such restrictions.
 
-\PromiseLang{} should omits complex features in order make it easier to learn.
+\PromiseLang{} should omit complex features in order to make it easier to learn.
 While \PromiseLang{} should support formal verification, its goal should not be to make verification the sole purpose of the language.
 Most languages created with formal verification capabilities aim to verify as much and as complex programs as possible.
-However, end-to-end verification of correctness very rarely required, and deemed not worth the effort.
-Therefore \PromiseLang{}'s goal is to help alleviate some of the everyday pains of programming, reducing the amount of common bugs, but allowing the user to add a runtime check when correctness can not be proved.
+However, end-to-end verification of correctness is very rarely required and deemed not worth the effort.
+Therefore, \PromiseLang{}'s goal is to help alleviate some of the everyday pains of programming, reducing the number of common bugs, but allowing the user to add a runtime check when correctness can not be proved.
 For example, the classes of bugs caught could be indexing outside an array, dividing by zero, or off-by-one errors.
-This approach of course can cause unnecessary rejection of programs, however the user can always add an extra runtime check.
-The goal is therefore to be able express conditions that have to met for operations.
+This approach, of course, can cause unnecessary rejection of programs; however, the user can always add an extra runtime check.
+The goal is therefore to be able to express conditions that have to be met for operations.
 The conditions can be proven at runtime, but can be checked at runtime as well.
 The design of \PromiseLang{} is outlined in the following chapter.
 

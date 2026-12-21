@@ -11,7 +11,7 @@ Files consist of function, struct, and promise definitions. % (TO?)DO mentioning
 Control flow consists of \texttt{if}-statements, \texttt{while} loops, and unconditional \texttt{loop}s.
 Other statements include assignment, \texttt{return}, \texttt{break}, \texttt{continue}, \texttt{assert}, and expression statements.
 Function definitions can contain struct declarations and other function definitions.
-Like other newer languages, function parameters' and variable declarations' type annotations are specified after their names, separated by a colon.
+As in other newer languages, function parameters' and variable declarations' type annotations are specified after their names, separated by a colon.
 Variable declarations can omit type annotations, because expression types are completely deterministic.
 Notably, the language does not support \texttt{for} loops, overloading, generics, inheritance, lambdas, iterators, concurrency, parallelism, references, and pointers, among many other common language features and paradigms.
 
@@ -20,13 +20,13 @@ The main function is the entry point of \PromiseLang{} programs.
 
 \svglisting{ExampleHelloWorld}{Hello World in \PromiseLang{}.}
 
-\PromiseLang{} supports single and multiline comments with a C like syntax.
-Single line comments start with \texttt{//}.
+\PromiseLang{} supports single-line and multiline comments with a C-like syntax.
+Single-line comments start with \texttt{//}.
 Multiline comments start with \texttt{/*} and end with \texttt{*/}.
 
 \section{Type system}
 
-\PromiseLang{}'s type system is similar to most popular general-purpose languages.
+\PromiseLang{}'s type system is similar to those of most popular general-purpose languages.
 There are three categories of types: structs, arrays, and functions.
 Primitive types are also structs, created by the compiler, and they can be the operands of the language's operators.
 Primitive types are the following:
@@ -34,8 +34,8 @@ Primitive types are the following:
   \item[\texttt{unit}:] a type with only one value, returned by functions that have no return type specified,
   \item[\texttt{u8}, \texttt{u16}, \texttt{u32}, \texttt{u64}, \texttt{u128}:] unsigned integers of 8, 16, 32, 64, and 128 bits,
   \item[\texttt{i8}, \texttt{i16}, \texttt{i32}, \texttt{i64}, \texttt{i128}:] signed integers of 8, 16, 32, 64, and 128 bits,
-  \item[\texttt{usize}, \texttt{isize}:] unsigned and signed machine-word sized integers,
-  \item[\texttt{f32}, \texttt{f64}:] single-precision and double-precision floating point numbers (IEEE~754~\cite{ieee754}),
+  \item[\texttt{usize}, \texttt{isize}:] unsigned and signed machine-word-sized integers,
+  \item[\texttt{f32}, \texttt{f64}:] single-precision and double-precision floating-point numbers (IEEE~754~\cite{ieee754}),
   \item[\texttt{char}:] a Unicode code point,
   \item[\texttt{bool}:] a boolean type.
 \end{description}
@@ -49,28 +49,28 @@ Their members can be accessed using a familiar dot notation.
 Struct values can be created with a struct literal syntax where each struct member is assigned an expression as their value.
 
 % TODO: more thorough in prose, shorter caption, captions are sentences
-\Cref{lst:ExampleDivVec} shows the declaration of a struct named \texttt{Vec2} containing the fields \texttt{x} and \texttt{x} whose types are both \texttt{f32}.
+\Cref{lst:ExampleDivVec} shows the declaration of a struct named \texttt{Vec2} containing the fields \texttt{x} and \texttt{y} whose types are both \texttt{f32}.
 The \texttt{div} function accepts a \texttt{Vec2} argument named \texttt{v} and an \texttt{f32} argument named \texttt{x}.
-The div function's body creates and returns a new \texttt{Vec2} which's fields are assigned to the input's fields' values divided by \texttt{x}.
+The div function's body creates and returns a new \texttt{Vec2} whose fields are assigned the input's fields' values divided by \texttt{x}.
 
 \svglisting{ExampleDivVec}{The usage of structs.}
 
 \subsection{Arrays}
 
 Array types can be either fixed-size or dynamically sized.
-Fixed-size array types take the form \texttt{[E; N]} where \texttt{E} is the array element type, and \texttt{N} is a constant expression of \texttt{usize}, which is the size of the array.
+Fixed-size array types take the form \texttt{[E; N]}, where \texttt{E} is the array element type, and \texttt{N} is a constant expression of \texttt{usize}, which is the size of the array.
 Similarly, dynamically sized array types take the form \texttt{[E]}, where \texttt{E} is the array element type, and the size of the array is not constrained by the type.
 Arrays can not be resized after creation.
 Fixed-size arrays can be created with an array literal, while dynamically sized arrays can be created with the \texttt{create\_array(D, N)} built-in, where \texttt{N} is the size of the dynamic array, and \texttt{D} is the default element with which the array gets filled when created.
 The size of arrays can be queried with the \texttt{array\_size} expression.
 Elements of an array can be accessed with an index expression of the form \texttt{A[I]}, where \texttt{A} is the expression evaluating to the array, and \texttt{I} is an expression evaluating to \texttt{usize}.
-The first element of an array is at index \texttt{0} and the last element is at \texttt{array\_size(A) - 1} where \texttt{A} is the array.
+The first element of an array is at index \texttt{0}, and the last element is at \texttt{array\_size(A) - 1}, where \texttt{A} is the array.
 Sized arrays can be converted to dynamic arrays.
 
 \Cref{lst:ExampleArrays} demonstrates the usage of arrays.
-\texttt{a1} is initialized as a fixed-size array of three \texttt{i32}s and elements \texttt{1}, \texttt{2}, and \texttt{3}.
+\texttt{a1} is initialized as a fixed-size array of three \texttt{i32}s with elements \texttt{1}, \texttt{2}, and \texttt{3}.
 \texttt{a2} is initialized as a dynamically sized array of booleans.
-\texttt{a2}'s size is determined by the input argument \texttt{len} and its elements are all set to \texttt{false}.
+\texttt{a2}'s size is determined by the input argument \texttt{len}, and its elements are all set to \texttt{false}.
 \text{a1}'s first element is then set to \texttt{123}.
 \text{a2}'s last element is set to \texttt{true}.
 
@@ -79,20 +79,20 @@ Sized arrays can be converted to dynamic arrays.
 \subsection{Functions}
 
 Functions are similar to the ones in popular imperative languages.
-There is only a single return value and there are no optional or keyword arguments.
+There is only a single return value, and there are no optional or keyword arguments.
 Function types are of the form \mbox{\texttt{[eff] fn (a1: T1, a2: T2, \ldots, aN: TN) -> R}}, where \texttt{aN} is an argument of the function instance with type \texttt{TN}, \texttt{R} is the return type, and \texttt{eff} is a modifier needed if the function has side effects (hereafter referred to as an effectful function).
 As the language itself provides no way to induce side effects (even in the context of the program, as references do not exist), they can only originate from built-in functions provided by the compiler (for example, file operations).
 Effectful functions follow a system of function coloring where all functions that call effectful functions have to be marked effectful.
 
 \Cref{lst:ExampleFunctions} demonstrates creating a variable that holds a reference to a function.
-The \texttt{eff} modifier is used, because the built-in \texttt{print} and \texttt{printLn} functions are effectful functions.
+The \texttt{eff} modifier is used because the built-in \texttt{print} and \texttt{printLn} functions are effectful functions.
 Calling a function directly or through a reference works the same way.
 
 \svglisting{ExampleFunctions}{Usage of function pointers.}
 
 \section{Expressions}
 
-Expressions are similar to most popular C-like languages.
+Expressions are similar to those in most popular C-like languages.
 Binary operations require both operands to be of the same type.
 The usual binary arithmetic operators are present:
 \texttt{*},
@@ -127,7 +127,7 @@ Expressions can be parenthesized to change the order of operations.
 
 \PromiseLang{} has no implicit type casts.
 Integer literals are \texttt{i32}s by default, but the desired integer type can be appended to the literal to change its type.
-Explicit type casts can be performed with the \texttt{cast(E, T)} where \texttt{E} is the expression to be cast, and \texttt{T} is the target type.
+Explicit type casts can be performed with \texttt{cast(E, T)}, where \texttt{E} is the expression to be cast, and \texttt{T} is the target type.
 
 \subsection{Special operators}
 \label{sec:promiselang-spec-ops}
@@ -139,7 +139,7 @@ The \texttt{w} prefix stands for wrapping, which produces the same wrapping beha
 The \texttt{s} prefix stands for saturating, and it causes overflowing operations to truncate the output to the integer type's range.
 
 \Cref{lst:ExampleSpecOps} shows the usage of wrapping subtraction and saturating addition.
-Since wrapping subtraction is used \texttt{i} first underflows to \texttt{253}.
+Since wrapping subtraction is used, \texttt{i} first underflows to \texttt{253}.
 Afterwards, using saturating addition results in \texttt{255}, preventing overflow.
 
 \svglisting{ExampleSpecOps}{Usage of wrapping and saturating operators.}
@@ -159,8 +159,8 @@ Named promises are declared very similarly to functions.
 A named promise's return type is always \texttt{bool}, and its body consists of a single expression which is returned; it cannot contain statements.
 Named promises receive the subject of the promise as the implicit argument \texttt{\$} whose type is specified in the declaration's header.
 As shown in \cref{lst:ExampleNamedPromise}, other arguments can be provided to a named promise to parameterize it if needed.
-In this example a named promise named \textttt{between} is declared.
-\texttt{between} asserts the subject, which is an \texttt{i32}, is within an inclusive range.
+In this example, a named promise named \textttt{between} is declared.
+\texttt{between} asserts that the subject, which is an \texttt{i32}, is within an inclusive range.
 A struct member is annotated with the promise, referencing other struct members.
 
 \svglisting{ExampleNamedPromise}{A named promise declaration.}
@@ -174,7 +174,7 @@ Anonymous promises also receive the implicit parameter \texttt{\$} to refer to t
 For promises whose subjects are variables, and not complex expressions, another implicit parameter, \texttt{\$old}. is received.
 \texttt{\$old} refers to the previous value of the variable.
 It can be used, for example, to express that an integer's value increases monotonically, by attaching the following promise: \texttt{\$ <= \$old}.
-Such an example can be seen on \cref{lst:ExamplePromiseOld}.
+Such an example can be seen in \cref{lst:ExamplePromiseOld}.
 
 \svglisting{ExamplePromiseOld}{Usage of \texttt{\$old}.}
 
@@ -186,4 +186,4 @@ Promises are inserted automatically in the following cases.
 For a cast \texttt{cast(E, T)}, a promise requiring the value of \texttt{E} to be in the range of \texttt{T} is attached automatically to the \texttt{E} argument's type.
 The division and remainder operators attach a promise requiring the divisor to be nonzero.
 Array indexes have a type of \texttt{usize#{ \$ < array\_size(A)}} where \texttt{A} is the array, in other words requiring the index to be in bounds.
-Regular (non-wrapping and non-saturating) addition, subtraction, and multiplication for integers requires the result to not overflow.
+Regular (non-wrapping and non-saturating) addition, subtraction, and multiplication for integers require the result to not overflow.

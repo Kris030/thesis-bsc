@@ -7,7 +7,7 @@
 In type theory, refinement types are types with predicates attached to them.
 For all elements of such a type, the predicate is expected to hold.
 Refinement types can express stronger constraints than regular type systems.
-For example, used in a programming language, refinement types can constrain the range of a value to be in-bounds for an array access.
+For example, used in a programming language, refinement types can constrain the range of a value to be in bounds for an array access.
 
 \section{Contract-Based Verification and Compositional Verification}
 \label{sec:bg-compositional-verif}
@@ -16,7 +16,7 @@ In contract-based verification, operations can provide contracts which have to b
 Verification consists of checking whether the contracts are actually fulfilled or not.
 Contract-based verification takes its inspiration from Hoare logic and could be considered a stricter version of the Design by Contract methodology.
 
-Compositional verification is a technique in formal verification where the target program is not verified in its entirety, instead it is separated into smaller fragments, which can be verified separately.
+Compositional verification is a technique in formal verification where the target program is not verified in its entirety; instead, it is separated into smaller fragments, which can be verified separately.
 When done correctly, it reduces state-space explosion and therefore can improve performance (sometimes from uncomputable to computable).
 Usually the challenge is choosing boundaries which keep the result unchanged.
 
@@ -31,7 +31,7 @@ The following description is about SMT-LIB 2.7, the most recent version as of th
 
 As it is mainly intended for machine generation and consumption, not for human usage, the language's syntax is based on S-expressions~\cite{mccarthy1960recursive}.
 The SMT-LIB source is made up of commands, the most important of which are \texttt{assert}, \texttt{declare-const}, \texttt{declare-datatype}, and \texttt{declare-fun}.
-A number of other commands are supported, which provide additional metadata to the solver and, set parameters of the solver, among others.
+A number of other commands are supported, which provide additional metadata to the solver and set parameters of the solver, among others.
 
 The assert command adds a formula to the solver's internal stack.
 The result the solver returns is \texttt{sat} (satisfiable) if all asserted formulas can be true at once.
@@ -68,4 +68,4 @@ The \texttt{define-fun} command allows for the creation of functions, defined by
 
 Some convenience features include the following.
 The \texttt{ite} (if-then-else) function returns either its second argument or its third argument depending on whether the first argument is true or false.
-The \texttt{let} construct binds a value(s) to a name(s) in its scope to make it more convenient if an expression has to be used multiple times.
+The \texttt{let} construct binds a value or values to a name in its scope to make it more convenient if an expression has to be used multiple times.
